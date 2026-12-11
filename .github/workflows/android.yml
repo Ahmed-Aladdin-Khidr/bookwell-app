@@ -5,6 +5,9 @@ on:
     branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -15,9 +18,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/bookwell-flutter
+          key: flutter-3.44.5-${{ runner.os }}-${{ runner.arch }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pubspec.lock') }}
       - name: Install pinned Flutter SDK
         run: |
-          git clone --depth 1 --branch 3.44.5 https://github.com/flutter/flutter.git "$RUNNER_TEMP/bookwell-flutter"
+          if [ ! -x "$RUNNER_TEMP/bookwell-flutter/bin/flutter" ]; then git clone --depth 1 --branch 3.44.5 https://github.com/flutter/flutter.git "$RUNNER_TEMP/bookwell-flutter"; fi
           echo "$RUNNER_TEMP/bookwell-flutter/bin" >> "$GITHUB_PATH"
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
