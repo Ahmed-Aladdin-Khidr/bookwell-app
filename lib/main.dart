@@ -194,16 +194,23 @@ class _ClinicShellState extends State<ClinicShell> {
         config['googleWebClientId'] is! String) {
       throw StateError('Identity configuration unavailable');
     }
-    await Firebase.initializeApp(
-      options: FirebaseOptions(
-        apiKey: config['apiKey'] as String,
-        appId: appId,
-        messagingSenderId: config['messagingSenderId'] as String,
-        projectId: AppPolicy.projectId,
-        iosClientId: Platform.isIOS ? config['iosClientId'] as String? : null,
-        iosBundleId: Platform.isIOS ? 'com.aladdinpop.bookwell' : null,
-      ),
+    final options = FirebaseOptions(
+      apiKey:
+          (Platform.isIOS ? config['iosApiKey'] : config['androidApiKey'])
+              as String? ??
+          config['apiKey'] as String,
+      appId: appId,
+      messagingSenderId: config['messagingSenderId'] as String,
+      projectId: AppPolicy.projectId,
+      iosClientId: Platform.isIOS ? config['iosClientId'] as String? : null,
+      iosBundleId: Platform.isIOS ? 'com.aladdinpop.bookwell' : null,
     );
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp(options: options);
+    } else if (Firebase.app().options.projectId != options.projectId ||
+        Firebase.app().options.appId != options.appId) {
+      throw StateError('Unexpected identity configuration');
+    }
     await GoogleSignIn.instance.initialize(
       clientId: Platform.isIOS ? config['iosClientId'] as String? : null,
       serverClientId: config['googleWebClientId'] as String,
