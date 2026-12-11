@@ -1,3 +1,4 @@
+import 'email_identity.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -265,6 +266,16 @@ class _ClinicShellState extends State<ClinicShell> {
         } finally {
           _authBusy = false;
         }
+      } else if (EmailIdentity.operations.contains(kind)) {
+        if (_firebaseSetup == null) {
+          await _respond(id, {'error': 'try_again'});
+          return;
+        }
+        await _firebaseSetup;
+        await _respond(
+          id,
+          await EmailIdentity.handle(kind as String, data, _language),
+        );
       } else if (kind == 'token') {
         if (_firebaseSetup == null) {
           await _respond(id, {'token': null});
@@ -282,6 +293,8 @@ class _ClinicShellState extends State<ClinicShell> {
         }
         await _respond(id, {'ok': true});
       }
+    } on FirebaseAuthException catch (error) {
+      await _respond(id, {'error': error.code});
     } on GoogleSignInException catch (error) {
       await _respond(id, {
         'error': error.code == GoogleSignInExceptionCode.canceled
