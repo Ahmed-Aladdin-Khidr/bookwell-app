@@ -1,11 +1,19 @@
 # Bookwell app
 
-Flutter client for the Bookwell WordPress clinic platform. Android and the shared bilingual client live here; iOS configuration follows in a separate feature PR. Public marketing stays in WordPress. The private app route is /app/ or /ar/app/.
+Bilingual Flutter Android/iOS client for [Bookwell](https://booking.aladdinpop.com/). WordPress marketing, clinic data and the authenticated REST API live in [the separate backend repository](https://github.com/Ahmed-Aladdin-Khidr/bookwell).
 
-Run `flutter pub get`, `flutter analyze`, `flutter test`, and `flutter build apk --debug`. Release builds require BOOKWELL_KEYSTORE_FILE and BOOKWELL_KEYSTORE_PASSWORD in the build process environment. Never commit signing keys, credentials, local.properties, or build artifacts. Release configuration does not fall back to a debug key.
+## Development
 
-Google authentication uses the native SDK and a bridge restricted to the exact HTTPS private app routes. The WordPress app supplies public Firebase client identifiers; the server must verify tokens and tenant permissions independently. Do not pass tokens in URLs or use Google OAuth inside the embedded browser.
+Flutter3.44.5. Run `flutter pub get --enforce-lockfile`, `flutter analyze`, `flutter test`, and `flutter build apk --debug`. Android and iOS CI live in this repository. Each feature has its own PR.
 
-Camera and microphone are requested only when the private consultation page requests them. Server Permissions-Policy must allow media only for the same-origin app. No background notification, native publication, or complete clinic release is implied by this client foundation.
+Release builds need BOOKWELL_KEYSTORE_FILE and BOOKWELL_KEYSTORE_PASSWORD in the process environment; they never use debug signing as a fallback. Never commit the keystore, credentials, local.properties or generated builds.
 
-Validated locally: Flutter analysis and five tests; signed Android release APK built and verified. Physical-device and end-to-end clinic sign-in checks remain required before release. `permission_handler`12.0.3 is pinned for the current Android SDK35+ toolchain.
+The client opens the private WordPress `/app/` or `/ar/app/` route. Native Google authentication uses a bridge restricted to the exact HTTPS app origin. WordPress supplies public Firebase identifiers and independently validates tokens and tenant permissions. Camera/microphone access requires the private consultation page and OS consent.
+
+## Distribution
+
+Public web/PWA is the universal free route. Android APK publication and automatic website release metadata are part of the release pipeline work, not established by a successful debug build. iOS simulator builds do not provide a publicly installable iPhone app; the free public iPhone route is the installed web app.
+
+## Repository split
+
+Extracted from `apps/bookwell` in the WordPress repository with `git subtree split`, preserving the app commits. The merged Android foundation is on main; the pending iOS feature is transferred as its own PR. The WordPress cleanup PR removes its old app directory and native workflows after this repository is established.
