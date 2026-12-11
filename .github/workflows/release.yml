@@ -1,0 +1,100 @@
+name: Publish verified app downloads
+on:
+  workflow_run:
+    workflows: ['Android app', 'iOS app']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  checks: read
+concurrency:
+  group: bookwell-app-publication
+  cancel-in-progress: false
+jobs:
+  release:
+    if: vars.BOOKWELL_PUBLIC_RELEASE_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: write
+      checks: read
+    env:
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+      - name: Require both native checks on this exact commit
+        id: gate
+        run: python3 tools/release-gate.py
+      - uses: actions/setup-java@v4
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/cache@v4
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          path: ${{ runner.temp }}/bookwell-flutter
+          key: flutter-3.44.5-${{ runner.os }}-${{ runner.arch }}
+      - uses: actions/cache@v4
+        if: steps.gate.outputs.ready == 'true'
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pubspec.lock') }}
+      - name: Install pinned Flutter
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          if [ ! -x "$RUNNER_TEMP/bookwell-flutter/bin/flutter" ]; then git clone --depth 1 --branch 3.44.5 https://github.com/flutter/flutter.git "$RUNNER_TEMP/bookwell-flutter"; fi
+          echo "$RUNNER_TEMP/bookwell-flutter/bin" >> "$GITHUB_PATH"
+      - name: Load protected release key
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          BOOKWELL_RELEASE_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          BOOKWELL_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import base64,os,pathlib
+          if not os.environ['BOOKWELL_RELEASE_KEY'] or not os.environ['BOOKWELL_RELEASE_PASSWORD']:raise SystemExit('Production signing secrets are not configured')
+          key=pathlib.Path(os.environ['RUNNER_TEMP'])/'bookwell-release.p12'
+          key.write_bytes(base64.b64decode(os.environ['BOOKWELL_RELEASE_KEY'],validate=True));key.chmod(0o600)
+          PY
+      - name: Build signed Android release
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          BOOKWELL_KEYSTORE_FILE: ${{ runner.temp }}/bookwell-release.p12
+          BOOKWELL_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build apk --release --build-name '${{ steps.gate.outputs.version }}' --build-number '${{ steps.gate.outputs.versionCode }}'
+      - name: Verify signer and prepare website metadata
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          mkdir release
+          cp build/app/outputs/flutter-apk/app-release.apk release/bookwell-android.apk
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          python3 tools/make-release.py --apk release/bookwell-android.apk --apksigner "$APKSIGNER" --aapt "$(dirname "$APKSIGNER")/aapt" --sha '${{ steps.gate.outputs.sha }}' --tag '${{ steps.gate.outputs.tag }}' --version '${{ steps.gate.outputs.version }}' --code '${{ steps.gate.outputs.versionCode }}' --out release/release.json
+      - name: Publish complete release assets
+        if: steps.gate.outputs.ready == 'true'
+        run: |
+          TAG='${{ steps.gate.outputs.tag }}'
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft > release-state.json; then
+            python3 -c "import json; assert json.load(open('release-state.json'))['isDraft'], 'Refusing to overwrite a published release'"
+          else
+            gh release create "$TAG" --draft --repo "$GITHUB_REPOSITORY" --target '${{ steps.gate.outputs.sha }}' --title 'Bookwell ${{ steps.gate.outputs.version }} (${{ steps.gate.outputs.versionCode }})' --notes 'Verified Android APK and website release metadata. iPhone public access uses the installable web app; native iOS remains a development build.'
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$RELEASE_SHA"
+          gh release upload "$TAG" release/bookwell-android.apk release/release.json release/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir verified-download --pattern bookwell-android.apk --pattern release.json --pattern SHA256SUMS
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          original=json.load(open('release/release.json'));download=json.load(open('verified-download/release.json'))
+          assert original==download,'Published metadata changed'
+          assert hashlib.sha256(pathlib.Path('verified-download/bookwell-android.apk').read_bytes()).hexdigest()==original['android']['sha256'],'Uploaded APK hash mismatch'
+          PY
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+      - name: Remove temporary signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/bookwell-release.p12"
