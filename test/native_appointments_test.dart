@@ -30,7 +30,7 @@ class AppointmentAdapter implements HttpClientAdapter {
       bookings = <Map<String, dynamic>>[],
       profiles = <Map<String, dynamic>>[];
   bool failFirst = false, holdBooking = false, bookingCancelled = false;
-  String status = 'scheduled';
+  String status = 'scheduled', cancellationResult = 'cancelled';
   int cancels = 0;
   final profile = <String, dynamic>{
     'id': 1,
@@ -133,7 +133,7 @@ class AppointmentAdapter implements HttpClientAdapter {
     } else if (route == '/v1/me/appointments/$slotId' &&
         options.method == 'DELETE') {
       cancels++;
-      status = 'cancelled';
+      status = cancellationResult;
       body = appointment;
     } else {
       throw StateError('Unexpected synthetic route');
@@ -447,6 +447,83 @@ void main() {
         isTrue,
       );
       expect(adapter.bookings, isEmpty);
+    },
+  );
+  testWidgets(
+    'native changed booking and cancellation responses record conflicts without private event values',
+    (tester) async {
+      final batches = <UsageBatch>[],
+          usage = NativeUsage(
+            preferences: MemoryUsagePreferences(),
+            platform: defaultTargetPlatform == TargetPlatform.iOS
+                ? UsageEventPlatformEnum.ios
+                : UsageEventPlatformEnum.android,
+            language: () => UsageEventLanguageEnum.en,
+            device: () => UsageEventDeviceEnum.mobile,
+            send: (batch) async {
+              batches.add(batch);
+            },
+          );
+      await usage.initialize();
+      addTearDown(usage.dispose);
+      final replay = AppointmentAdapter()..status = 'cancelled';
+      await mount(tester, replay, usage: usage);
+      await tap(tester, key('consent'));
+      await tap(tester, key('submit'));
+      expect(
+        find.textContaining('This booking was already cancelled'),
+        findsOneWidget,
+      );
+      final changed = AppointmentAdapter()..cancellationResult = 'completed';
+      await mount(tester, changed, appointments: true, usage: usage);
+      await tap(
+        tester,
+        find.widgetWithText(OutlinedButton, 'Cancel appointment'),
+      );
+      await tap(
+        tester,
+        find.widgetWithText(TextButton, 'Yes, cancel appointment'),
+      );
+      expect(find.text('Appointment cancelled.'), findsNothing);
+      expect(
+        find.textContaining('Your appointment has changed'),
+        findsOneWidget,
+      );
+      await usage.flush();
+      final events = batches.expand((batch) => batch.events).toList();
+      for (final action in [
+        UsageEventActionEnum.bookAppointment,
+        UsageEventActionEnum.cancelAppointment,
+      ]) {
+        expect(
+          events.any(
+            (event) =>
+                event.action == action &&
+                event.outcome == UsageEventOutcomeEnum.conflict,
+          ),
+          isTrue,
+        );
+        expect(
+          events.any(
+            (event) =>
+                event.action == action &&
+                event.event == UsageEventEventEnum.actionSuccess,
+          ),
+          isFalse,
+        );
+      }
+      final encoded = jsonEncode(
+        events.map((event) => event.toJson()).toList(),
+      );
+      for (final value in [
+        'Synthetic',
+        'synthetic@',
+        slotId,
+        slug,
+        'synthetic-token',
+      ]) {
+        expect(encoded, isNot(contains(value)));
+      }
     },
   );
 }

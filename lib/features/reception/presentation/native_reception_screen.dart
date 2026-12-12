@@ -1,3 +1,4 @@
+import '../../appointments/data/action_outcome.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -388,9 +389,11 @@ class _NativeReceptionListState extends ConsumerState<NativeReceptionList> {
           throw const FormatException('missing_staff_appointment');
         }
         final accepted =
-            updated.appointment.status ==
-                PatientAppointmentStatusEnum.checkedIn &&
-            updated.appointment.checkedInAt != null;
+            appointmentActionOutcome(
+              AppointmentAction.checkIn,
+              updated.appointment,
+            ) ==
+            UsageEventOutcomeEnum.success;
         if (mounted && !cancel.isCancelled) {
           setState(() {
             final index = _rows.indexWhere(
