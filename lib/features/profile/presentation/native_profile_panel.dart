@@ -1,3 +1,4 @@
+import '../../invitations/presentation/native_invitation_panel.dart';
 import '../../clinics/presentation/native_clinic_panel.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
@@ -42,6 +43,7 @@ class NativeProfilePanel extends ConsumerWidget {
           data: (account) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              NativeInvitationPanel(key: ValueKey('invitation:$uid'), uid: uid),
               NativeClinicPanel(
                 key: ValueKey('clinics:$uid'),
                 uid: uid,
