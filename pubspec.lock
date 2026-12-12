@@ -53,11 +53,11 @@ packages:
     dependency: "direct main"
     description:
       path: "clients/dart"
-      ref: a583c9cb9f867fa667cc4afdb113153612a9b1c7
-      resolved-ref: a583c9cb9f867fa667cc4afdb113153612a9b1c7
+      ref: "5864c80c8efa8bf05de977d2c80e17dd82fa321e"
+      resolved-ref: "5864c80c8efa8bf05de977d2c80e17dd82fa321e"
       url: "https://github.com/Ahmed-Aladdin-Khidr/bookwell-sdk.git"
     source: git
-    version: "0.5.1"
+    version: "0.6.0"
   boolean_selector:
     dependency: transitive
     description:
@@ -890,6 +890,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.11"
+  timezone:
+    dependency: "direct main"
+    description:
+      name: timezone
+      sha256: "9f4e5a1a0e4fef7dd3424842c0575db01bfb7a11730e8d55753fcd5c5c98767b"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.11.2"
   typed_data:
     dependency: transitive
     description:

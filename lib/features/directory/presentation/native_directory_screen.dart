@@ -1,3 +1,4 @@
+import '../../availability/presentation/native_availability_screen.dart';
 import '../../../core/analytics/native_usage_actions.dart';
 import '../../../core/analytics/usage_preferences_sheet.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
@@ -293,6 +294,26 @@ class NativePublicClinicScreen extends ConsumerWidget {
                             Text(directoryText(ar, p.specialty, p.specialtyAr)),
                             const SizedBox(height: 12),
                             Text(directoryText(ar, p.location, p.locationAr)),
+                            const SizedBox(height: 16),
+                            OutlinedButton(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  settings: const RouteSettings(
+                                    name: 'public_availability',
+                                  ),
+                                  builder: (_) =>
+                                      NativePublicAvailabilityScreen(
+                                        clinic: clinic,
+                                      ),
+                                ),
+                              ),
+                              child: Text(
+                                t(
+                                  'Available appointment times',
+                                  'أوقات المواعيد المتاحة',
+                                ),
+                              ),
+                            ),
                             if (description.isNotEmpty) ...[
                               const SizedBox(height: 24),
                               Text(description),

@@ -18,6 +18,9 @@ class UsageNavigationObserver extends NavigatorObserver {
       'directory' || 'clinic_profile' => UsageEventScreenEnum.clinicDirectory,
       'publication' => UsageEventScreenEnum.clinicPublication,
       'team' => UsageEventScreenEnum.staffTeam,
+      'availability' ||
+      'public_availability' ||
+      'slot_editor' => UsageEventScreenEnum.clinicAvailability,
       'usage_privacy' => UsageEventScreenEnum.app,
       _ => null,
     };
@@ -29,6 +32,8 @@ class UsageNavigationObserver extends NavigatorObserver {
       action: switch (name) {
         'directory' => UsageEventActionEnum.browseClinics,
         'clinic_profile' => UsageEventActionEnum.viewClinic,
+        'public_availability' => UsageEventActionEnum.browseSlots,
+        'slot_editor' => UsageEventActionEnum.createSlot,
         _ => null,
       },
     );

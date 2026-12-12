@@ -83,7 +83,11 @@ void main() {
                 textDirection: language == 'ar'
                     ? TextDirection.rtl
                     : TextDirection.ltr,
-                child: const NativeClinicPanel(uid: 'synthetic', clinics: []),
+                child: const NativeClinicPanel(
+                  uid: 'synthetic',
+                  accountId: 1,
+                  clinics: [],
+                ),
               ),
             ),
           ),
