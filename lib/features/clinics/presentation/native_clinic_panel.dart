@@ -1,3 +1,4 @@
+import '../../staff/presentation/native_team_screen.dart';
 import 'dart:convert';
 import 'dart:math';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
@@ -140,6 +141,19 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
                           },
                   ),
                   Text(clinic.timezone, textDirection: TextDirection.ltr),
+                  if (clinic.isOwner)
+                    OutlinedButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => NativeTeamScreen(
+                            uid: widget.uid,
+                            clinicId: clinic.clinicId,
+                            clinicName: clinic.name,
+                          ),
+                        ),
+                      ),
+                      child: Text(text('Manage team', 'إدارة الفريق')),
+                    ),
                 ],
               ),
             ),

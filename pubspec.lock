@@ -53,11 +53,11 @@ packages:
     dependency: "direct main"
     description:
       path: "clients/dart"
-      ref: f9b5910508fa7840872500e693c78f3ab443b8fb
-      resolved-ref: f9b5910508fa7840872500e693c78f3ab443b8fb
+      ref: "31d22a08f5f9b0dc809cae3c7943c2e3c971ec0c"
+      resolved-ref: "31d22a08f5f9b0dc809cae3c7943c2e3c971ec0c"
       url: "https://github.com/Ahmed-Aladdin-Khidr/bookwell-sdk.git"
     source: git
-    version: "0.2.0"
+    version: "0.3.0"
   boolean_selector:
     dependency: transitive
     description:
