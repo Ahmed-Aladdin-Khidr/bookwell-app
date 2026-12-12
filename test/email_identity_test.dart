@@ -4,6 +4,18 @@ import 'package:bookwell/email_identity.dart';
 
 void main() {
   test(
+    'sign-in accepts reset-created passwords without changing their value',
+    () {
+      final password = ' x' * 100;
+      expect(EmailIdentity.signInPassword({'password': password}), password);
+      expect(
+        () => EmailIdentity.signInPassword({'password': 'x' * 4097}),
+        throwsA(isA<FirebaseAuthException>()),
+      );
+    },
+  );
+
+  test(
     'bridge rejects malformed or oversized credential fields before SDK calls',
     () {
       for (final value in [null, 42, '', 'x' * 129]) {
