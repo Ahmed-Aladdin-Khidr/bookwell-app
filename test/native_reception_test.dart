@@ -296,7 +296,23 @@ void main() {
       await tester.pump();
       expect(find.text('PRIVATE second patient'), findsNothing);
       await settle(tester);
-      expect(adapter.scheduleReads, 2);
+      // Integration runtimes may still be completing the newly scoped async read
+      // after animation settling. Await its observable result with a strict bound.
+      for (var i = 0; i < 40 && adapter.scheduleReads < 2; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+      }
+      expect(
+        adapter.scheduleReads,
+        2,
+        reason:
+            'role=${tester.widget<NativeReceptionScreen>(find.byType(NativeReceptionScreen)).clinic.role.name}; denied=${find.textContaining("Sign in again or check").evaluate().length}; loadError=${find.textContaining("Appointments could not be loaded").evaluate().length}; requestPaths=${adapter.requests.map((request) => request.uri.path).toList()}',
+      );
+      await settle(tester);
+      expect(find.text('PRIVATE synthetic patient'), findsOneWidget);
+      expect(find.text('PRIVATE second patient'), findsNothing);
       expect(open(), findsNothing);
     },
   );
