@@ -22,6 +22,15 @@ class _NativeInvitationPanelState extends ConsumerState<NativeInvitationPanel> {
 
   String text(String en, String ar) =>
       ref.read(appLanguageProvider) == 'ar' ? ar : en;
+  void _review() {
+    final current = ref.read(invitationFlowProvider(widget.uid));
+    if (current.busy) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    final link = _link.text;
+    _link.clear();
+    ref.read(invitationFlowProvider(widget.uid).notifier).review(link);
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(appLanguageProvider);
@@ -58,6 +67,8 @@ class _NativeInvitationPanelState extends ConsumerState<NativeInvitationPanel> {
                   enableSuggestions: false,
                   autocorrect: false,
                   keyboardType: TextInputType.url,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _review(),
                   textDirection: TextDirection.ltr,
                   maxLength: 2048,
                   decoration: InputDecoration(
@@ -68,13 +79,7 @@ class _NativeInvitationPanelState extends ConsumerState<NativeInvitationPanel> {
                   ),
                 ),
                 FilledButton(
-                  onPressed: state.busy
-                      ? null
-                      : () {
-                          final link = _link.text;
-                          _link.clear();
-                          flow.review(link);
-                        },
+                  onPressed: state.busy ? null : _review,
                   child: Text(
                     state.busy
                         ? text('Checking invitation…', 'جارٍ التحقق من الدعوة…')

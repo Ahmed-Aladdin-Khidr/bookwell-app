@@ -108,6 +108,7 @@ class InviteLanguage extends AppLanguage {
 }
 
 void main() {
+  WidgetController.hitTestWarningShouldBeFatal = true;
   test(
     'native invitation parser accepts only exact first-party fragment links',
     () {
@@ -176,9 +177,11 @@ void main() {
             child: child!,
           ),
           home: const Scaffold(
-            body: SingleChildScrollView(
-              padding: EdgeInsets.all(20),
-              child: NativeProfilePanel(uid: 'synthetic'),
+            body: SafeArea(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(20),
+                child: NativeProfilePanel(uid: 'synthetic'),
+              ),
             ),
           ),
         ),
@@ -213,6 +216,7 @@ void main() {
     WidgetTester tester, {
     String value = link,
     String label = 'Review invitation',
+    bool keyboardDone = false,
   }) async {
     final field = find.byType(TextField).first;
     await tester.ensureVisible(field);
@@ -220,7 +224,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(field, value);
     await tester.pumpAndSettle();
-    await tap(tester, find.widgetWithText(FilledButton, label));
+    if (keyboardDone) {
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await settle(tester);
+    } else {
+      await tap(tester, find.widgetWithText(FilledButton, label));
+    }
   }
 
   testWidgets(
@@ -346,7 +355,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await mount(tester, InvitationAdapter(), language: 'ar', scale: 1.5);
-    await review(tester, label: 'مراجعة الدعوة');
+    await review(tester, label: 'مراجعة الدعوة', keyboardDone: true);
     await tester.ensureVisible(find.text('الانضمام لهذه العيادة'));
     await tester.pumpAndSettle();
     expect(find.text('الدور: موظف الاستقبال'), findsOneWidget);
