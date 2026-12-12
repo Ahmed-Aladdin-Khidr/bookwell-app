@@ -58,6 +58,11 @@ class ReceptionAdapter extends AppointmentAdapter {
       return super.fetch(options, stream, cancel);
     }
     requests.add(options);
+    if (options.headers['Authorization'] != 'Bearer synthetic-token') {
+      debugPrint(
+        'Reception fixture: authorization mismatch; present=${options.headers.containsKey('Authorization')}; method=${options.method}; path=$path',
+      );
+    }
     expect(options.headers['Authorization'], 'Bearer synthetic-token');
     Object body;
     var code = 200;
