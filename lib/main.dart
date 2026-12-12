@@ -1,3 +1,4 @@
+import 'core/branding/bookwell_brand.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/i18n/app_language.dart';
 import 'features/auth/presentation/native_auth_screen.dart';
@@ -33,17 +34,7 @@ class BookwellApp extends ConsumerWidget {
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     title: 'Bookwell',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xff176b64),
-        surface: const Color(0xfff6faf8),
-      ),
-      scaffoldBackgroundColor: const Color(0xfff6faf8),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-      ),
-    ),
+    theme: bookwellTheme(),
     home: const NativeAuthScreen(),
   );
 }

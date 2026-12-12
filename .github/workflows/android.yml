@@ -32,6 +32,11 @@ jobs:
           echo "$RUNNER_TEMP/bookwell-flutter/bin" >> "$GITHUB_PATH"
       - name: Verify release publication policy
         run: python3 -B -m unittest test_release_gate.py test_apk_signer.py test_release_tag.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify shared Bookwell brand assets
+        run: node tools/brand/generate.mjs --check
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
       - name: Analyze and test mobile client

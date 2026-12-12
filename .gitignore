@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Reproducible brand renderer dependencies
+tools/brand/node_modules/

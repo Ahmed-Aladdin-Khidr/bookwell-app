@@ -1,3 +1,4 @@
+import '../../../core/branding/bookwell_brand.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -141,7 +142,7 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
       textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Bookwell'),
+          title: const BookwellBrand(),
           actions: [
             TextButton(
               onPressed: _busy

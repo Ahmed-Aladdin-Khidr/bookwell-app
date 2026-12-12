@@ -28,6 +28,11 @@ jobs:
           echo "$RUNNER_TEMP/bookwell-flutter/bin" >> "$GITHUB_PATH"
       - name: Use the verified CocoaPods dependency manager
         run: flutter config --no-enable-swift-package-manager
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify shared Bookwell brand assets
+        run: node tools/brand/generate.mjs --check
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
       - name: Analyze and test
