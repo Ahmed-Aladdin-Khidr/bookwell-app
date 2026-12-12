@@ -100,6 +100,19 @@ void main() {
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();
+    for (
+      var attempt = 0;
+      attempt < 40 &&
+          find.widgetWithText(FilledButton, 'Creating…').evaluate().isNotEmpty;
+      attempt++
+    ) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNotNull,
+    );
   }
 
   testWidgets(
@@ -149,6 +162,7 @@ void main() {
         'Another clinic',
       );
       await submit(tester);
+      expect(adapter.bodies[2]['name'], 'Another clinic');
       expect(
         adapter.bodies[2]['requestId'],
         isNot(adapter.bodies[1]['requestId']),
