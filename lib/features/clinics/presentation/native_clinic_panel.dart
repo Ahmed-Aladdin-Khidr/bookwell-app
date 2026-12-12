@@ -1,3 +1,4 @@
+import '../../availability/presentation/native_availability_screen.dart';
 import '../../../core/analytics/native_usage_actions.dart';
 import '../../directory/presentation/native_publication_screen.dart';
 import '../../staff/presentation/native_team_screen.dart';
@@ -14,9 +15,11 @@ class NativeClinicPanel extends ConsumerStatefulWidget {
   const NativeClinicPanel({
     super.key,
     required this.uid,
+    required this.accountId,
     required this.clinics,
   });
   final String uid;
+  final int accountId;
   final List<ClinicMembership> clinics;
   @override
   ConsumerState<NativeClinicPanel> createState() => _NativeClinicPanelState();
@@ -154,6 +157,21 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
                           },
                   ),
                   Text(clinic.timezone, textDirection: TextDirection.ltr),
+                  if (clinic.isOwner ||
+                      clinic.role != ClinicMembershipRoleEnum.patient)
+                    OutlinedButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          settings: const RouteSettings(name: 'availability'),
+                          builder: (_) => NativeAvailabilityScreen(
+                            uid: widget.uid,
+                            clinic: clinic,
+                            accountId: widget.accountId,
+                          ),
+                        ),
+                      ),
+                      child: Text(text('Appointment times', 'أوقات المواعيد')),
+                    ),
                   if (clinic.isOwner)
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).push(

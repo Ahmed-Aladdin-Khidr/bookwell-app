@@ -48,6 +48,7 @@ class NativeProfilePanel extends ConsumerWidget {
               NativeClinicPanel(
                 key: ValueKey('clinics:$uid'),
                 uid: uid,
+                accountId: account.user.id,
                 clinics: account.clinics,
               ),
               NativeProfileForm(
