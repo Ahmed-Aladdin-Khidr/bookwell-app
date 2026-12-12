@@ -152,12 +152,22 @@ void main() {
     await tester.enterText(field(key), value);
     expect(tester.widget<TextFormField>(field(key)).controller!.text, value);
     await tester.testTextInput.receiveAction(TextInputAction.done);
+    FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
   }
 
   Future<void> tap(WidgetTester tester, Finder target) async {
+    FocusManager.instance.primaryFocus?.unfocus();
     await tester.ensureVisible(target);
     await tester.pumpAndSettle();
+    // Real Android keyboard insets can settle after the framework has no scheduled frame.
+    // Wait for an actual hittable target; never suppress hit-test misses.
+    for (var n = 0; n < 40 && target.hitTestable().evaluate().isEmpty; n++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+      await tester.ensureVisible(target);
+    }
+    expect(target.hitTestable(), findsOneWidget);
     await tester.tap(target);
     await settle(tester);
   }
