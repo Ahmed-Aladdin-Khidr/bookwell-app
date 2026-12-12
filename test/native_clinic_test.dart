@@ -95,6 +95,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  Future<void> editName(WidgetTester tester, String value) async {
+    final field = find.widgetWithText(TextFormField, 'Clinic name');
+    await tester.ensureVisible(field);
+    await tester.tap(field);
+    await tester.pumpAndSettle();
+    await tester.enterText(field, value);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextFormField>(field).controller!.text, value);
+  }
+
   Future<void> submit(WidgetTester tester) async {
     final button = find.byType(FilledButton);
     await tester.ensureVisible(button);
@@ -120,10 +130,7 @@ void main() {
     (tester) async {
       final adapter = ClinicAdapter();
       await mount(tester, adapter);
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Clinic name'),
-        'عيادة تجريبية',
-      );
+      await editName(tester, 'عيادة تجريبية');
       await submit(tester);
       expect(adapter.bodies.single.keys.toSet(), {
         'name',
@@ -148,19 +155,13 @@ void main() {
     (tester) async {
       final adapter = ClinicAdapter()..fail = true;
       await mount(tester, adapter);
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Clinic name'),
-        'Synthetic clinic',
-      );
+      await editName(tester, 'Synthetic clinic');
       await submit(tester);
       await submit(tester);
       expect(adapter.bodies[0]['requestId'], adapter.bodies[1]['requestId']);
       expect(find.text('Synthetic clinic'), findsOneWidget);
       expect(find.textContaining('could not be created'), findsOneWidget);
-      await tester.enterText(
-        find.widgetWithText(TextFormField, 'Clinic name'),
-        'Another clinic',
-      );
+      await editName(tester, 'Another clinic');
       await submit(tester);
       expect(adapter.bodies[2]['name'], 'Another clinic');
       expect(
@@ -178,10 +179,7 @@ void main() {
   ) async {
     final adapter = ClinicAdapter();
     await mount(tester, adapter);
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Clinic name'),
-      '   ',
-    );
+    await editName(tester, '   ');
     await submit(tester);
     expect(adapter.bodies, isEmpty);
     expect(find.text('Enter your clinic name.'), findsOneWidget);
