@@ -21,6 +21,14 @@ class UsageNavigationObserver extends NavigatorObserver {
       'availability' ||
       'public_availability' ||
       'slot_editor' => UsageEventScreenEnum.clinicAvailability,
+      'booking' =>
+        rootScreen() == UsageEventScreenEnum.profile
+            ? UsageEventScreenEnum.booking
+            : rootScreen(),
+      'appointments' =>
+        rootScreen() == UsageEventScreenEnum.profile
+            ? UsageEventScreenEnum.appointment
+            : rootScreen(),
       'usage_privacy' => UsageEventScreenEnum.app,
       _ => null,
     };

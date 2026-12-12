@@ -1,3 +1,4 @@
+import '../../appointments/presentation/native_booking_screen.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -490,7 +491,20 @@ class _PublicTimesState extends ConsumerState<_PublicTimes> {
             ),
           ),
         for (final slot in _slots)
-          NativeSlotCard(slot: slot, zone: widget.clinic.timezone, arabic: ar),
+          NativeSlotCard(
+            slot: slot,
+            zone: widget.clinic.timezone,
+            arabic: ar,
+            book: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                settings: const RouteSettings(name: "booking"),
+                builder: (_) => NativeBookingScreen(
+                  slug: widget.clinic.slug,
+                  slotId: slot.id,
+                ),
+              ),
+            ),
+          ),
         if (_next != null)
           OutlinedButton(
             onPressed: _busy ? null : _more,

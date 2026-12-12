@@ -20,6 +20,7 @@ class NativeSlotCard extends StatelessWidget {
     required this.arabic,
     this.status,
     this.withdraw,
+    this.book,
     this.busy = false,
     super.key,
   });
@@ -27,7 +28,7 @@ class NativeSlotCard extends StatelessWidget {
   final String zone;
   final bool arabic, busy;
   final ManagedSlotStatusEnum? status;
-  final VoidCallback? withdraw;
+  final VoidCallback? withdraw, book;
   @override
   Widget build(BuildContext context) {
     String t(String en, String ar) => arabic ? ar : en;
@@ -86,6 +87,11 @@ class NativeSlotCard extends StatelessWidget {
                 ManagedSlotStatusEnum.cancelled => t('Withdrawn', 'مسحوب'),
               }),
             ],
+            if (book != null)
+              FilledButton(
+                onPressed: busy ? null : book,
+                child: Text(t("Choose this time", "اختيار هذا الموعد")),
+              ),
             if (withdraw != null)
               TextButton(
                 onPressed: busy ? null : withdraw,
