@@ -1,3 +1,5 @@
+import '../../../core/analytics/native_usage_provider.dart';
+import '../../../core/analytics/native_usage_actions.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -69,6 +71,14 @@ class InvitationFlow extends _$InvitationFlow {
 
   Future<void> retry() async {
     if (state.busy || _token == null) return;
+    final finish = ref
+        .read(nativeUsageProvider)
+        .asData
+        ?.value
+        .start(
+          UsageEventScreenEnum.staffJoin,
+          UsageEventActionEnum.reviewInvite,
+        );
     final token = _token!;
     final cancel = CancelToken();
     _request = cancel;
@@ -84,10 +94,12 @@ class InvitationFlow extends _$InvitationFlow {
                   ))
               .data;
       if (preview == null) throw const FormatException('missing_preview');
+      finish?.call(UsageEventOutcomeEnum.success);
       if (ref.mounted && !cancel.isCancelled) {
         state = InvitationFlowState(preview: preview);
       }
-    } catch (_) {
+    } catch (error) {
+      finish?.call(nativeOutcome(error));
       if (ref.mounted && !cancel.isCancelled) {
         state = const InvitationFlowState(failed: true, canRetry: true);
       }
@@ -102,6 +114,14 @@ class InvitationFlow extends _$InvitationFlow {
       ref.invalidate(accountProvider(uid));
       return;
     }
+    final finish = ref
+        .read(nativeUsageProvider)
+        .asData
+        ?.value
+        .start(
+          UsageEventScreenEnum.staffJoin,
+          UsageEventActionEnum.acceptInvite,
+        );
     final cancel = CancelToken();
     _request = cancel;
     state = InvitationFlowState(preview: preview, busy: true, joining: true);
@@ -116,12 +136,14 @@ class InvitationFlow extends _$InvitationFlow {
                   ))
               .data;
       if (result == null) throw const FormatException('missing_membership');
+      finish?.call(UsageEventOutcomeEnum.success);
       if (ref.mounted && !cancel.isCancelled) {
         _token = null;
         state = const InvitationFlowState();
         ref.invalidate(accountProvider(uid));
       }
-    } catch (_) {
+    } catch (error) {
+      finish?.call(nativeOutcome(error));
       if (ref.mounted && !cancel.isCancelled) {
         state = InvitationFlowState(
           preview: preview,

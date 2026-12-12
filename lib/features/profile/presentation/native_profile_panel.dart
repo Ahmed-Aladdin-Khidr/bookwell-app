@@ -1,3 +1,4 @@
+import '../../../core/analytics/native_usage_actions.dart';
 import '../../invitations/presentation/native_invitation_panel.dart';
 import '../../clinics/presentation/native_clinic_panel.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
@@ -98,7 +99,16 @@ class _NativeProfileFormState extends ConsumerState<NativeProfileForm> {
   }
 
   Future<void> _save() async {
-    if (_busy || !_form.currentState!.validate()) return;
+    if (_busy) return;
+    final finish = startNativeAction(
+      ref,
+      UsageEventScreenEnum.profile,
+      UsageEventActionEnum.saveProfile,
+    );
+    if (!_form.currentState!.validate()) {
+      finish(UsageEventOutcomeEnum.validation);
+      return;
+    }
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _busy = true;
@@ -120,8 +130,10 @@ class _NativeProfileFormState extends ConsumerState<NativeProfileForm> {
             ),
             cancelToken: request,
           );
+      finish(UsageEventOutcomeEnum.success);
       if (mounted) setState(() => _saved = true);
-    } catch (_) {
+    } catch (error) {
+      finish(nativeOutcome(error));
       if (mounted) setState(() => _saved = false);
     } finally {
       if (mounted) setState(() => _busy = false);

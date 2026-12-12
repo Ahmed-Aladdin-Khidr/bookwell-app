@@ -1,3 +1,6 @@
+import '../../../core/analytics/usage_preferences_sheet.dart';
+import 'package:bookwell_sdk/bookwell_sdk.dart';
+import '../../../core/analytics/native_usage_provider.dart';
 import '../../directory/presentation/native_directory_screen.dart';
 import '../../profile/presentation/native_profile_panel.dart';
 import '../../../core/branding/bookwell_brand.dart';
@@ -35,6 +38,11 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
   }
 
   void _change(AuthMode mode) {
+    ref.read(nativeAuthUsageScreenProvider.notifier).show(switch (mode) {
+      AuthMode.signIn => UsageEventScreenEnum.signin,
+      AuthMode.signUp => UsageEventScreenEnum.signup,
+      AuthMode.recovery => UsageEventScreenEnum.recovery,
+    });
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _mode = mode;
@@ -146,12 +154,8 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
         appBar: AppBar(
           title: const BookwellBrand(),
           actions: [
-            TextButton(
-              onPressed: _busy
-                  ? null
-                  : () => ref.read(appLanguageProvider.notifier).toggle(),
-              child: Text(isArabic ? 'English' : 'العربية'),
-            ),
+            UsageLanguageAction(enabled: !_busy),
+            const UsagePrivacyAction(),
           ],
         ),
         body: SafeArea(
@@ -166,6 +170,7 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
                     OutlinedButton.icon(
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
+                          settings: const RouteSettings(name: 'directory'),
                           builder: (_) => const NativeDirectoryScreen(),
                         ),
                       ),

@@ -1,3 +1,4 @@
+import '../../../core/analytics/native_usage_actions.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -11,12 +12,14 @@ Future<DirectorySettings> clinicPublication(
   String uid,
   int clinicId,
 ) async {
-  final cancel = CancelToken();
-  ref.onDispose(cancel.cancel);
-  final result = await ref
-      .watch(clinicApiProvider(uid))
-      .getDirectoryApi()
-      .getClinicDirectorySettings(clinicId: clinicId, cancelToken: cancel);
-  if (result.data == null) throw const FormatException('missing_publication');
-  return result.data!;
+  return loadNative(ref, UsageEventScreenEnum.clinicPublication, () async {
+    final cancel = CancelToken();
+    ref.onDispose(cancel.cancel);
+    final result = await ref
+        .watch(clinicApiProvider(uid))
+        .getDirectoryApi()
+        .getClinicDirectorySettings(clinicId: clinicId, cancelToken: cancel);
+    if (result.data == null) throw const FormatException('missing_publication');
+    return result.data!;
+  });
 }

@@ -4,27 +4,30 @@ import 'package:flutter/material.dart';
 class BookwellBrand extends StatelessWidget {
   const BookwellBrand({super.key});
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Image.asset(
-        'assets/brand/bookwell-mark.png',
-        width: 36,
-        height: 36,
-        excludeFromSemantics: true,
-      ),
-      const SizedBox(width: 10),
-      Flexible(
-        child: Text(
-          'Bookwell',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(
-            context,
-          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset(
+          'assets/brand/bookwell-mark.png',
+          width: 36,
+          height: 36,
+          excludeFromSemantics: true,
         ),
-      ),
-    ],
+        if (constraints.maxWidth >= 140) const SizedBox(width: 10),
+        if (constraints.maxWidth >= 140)
+          Flexible(
+            child: Text(
+              'Bookwell',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ),
+      ],
+    ),
   );
 }
 
@@ -41,6 +44,7 @@ ThemeData bookwellTheme() => ThemeData(
       ),
   scaffoldBackgroundColor: const Color(0xfff6faf8),
   appBarTheme: const AppBarTheme(
+    centerTitle: false,
     backgroundColor: Color(0xfff6faf8),
     foregroundColor: Color(0xff214348),
     surfaceTintColor: Colors.transparent,

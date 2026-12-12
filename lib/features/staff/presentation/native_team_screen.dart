@@ -1,3 +1,5 @@
+import '../../../core/analytics/native_usage_actions.dart';
+import '../../../core/analytics/usage_preferences_sheet.dart';
 import '../../../core/branding/bookwell_brand.dart';
 import '../../auth/data/auth_providers.dart';
 import 'dart:convert';
@@ -42,8 +44,14 @@ class _NativeTeamScreenState extends ConsumerState<NativeTeamScreen> {
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function(CancelToken) action) async {
+  Future<void> _run(
+    UsageEventActionEnum? kind,
+    Future<void> Function(CancelToken) action,
+  ) async {
     if (_busy) return;
+    final finish = kind == null
+        ? startNativeLoad(ref, UsageEventScreenEnum.staffTeam)
+        : startNativeAction(ref, UsageEventScreenEnum.staffTeam, kind);
     setState(() {
       _busy = true;
       _failed = false;
@@ -52,7 +60,13 @@ class _NativeTeamScreenState extends ConsumerState<NativeTeamScreen> {
     _request = cancel;
     try {
       await action(cancel);
-    } catch (_) {
+      finish(
+        cancel.isCancelled
+            ? UsageEventOutcomeEnum.cancelled
+            : UsageEventOutcomeEnum.success,
+      );
+    } catch (error) {
+      finish(nativeOutcome(error));
       if (mounted) setState(() => _failed = true);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -68,7 +82,7 @@ class _NativeTeamScreenState extends ConsumerState<NativeTeamScreen> {
   Future<void> _invite() async {
     if (!_form.currentState!.validate()) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    await _run((cancel) async {
+    await _run(UsageEventActionEnum.inviteStaff, (cancel) async {
       final email = _email.text.trim().toLowerCase();
       if (_pending == null ||
           _pending!.email != email ||
@@ -136,28 +150,33 @@ class _NativeTeamScreenState extends ConsumerState<NativeTeamScreen> {
       ),
     );
     if (agreed != true || !mounted) return;
-    await _run((cancel) async {
-      final api = ref.read(clinicApiProvider(widget.uid)).getStaffApi();
-      if (remove) {
-        await api.removeStaff(
-          clinicId: widget.clinicId,
-          accountId: member.accountId,
-          cancelToken: cancel,
-        );
-      } else {
-        await api.revokeInvitation(
-          clinicId: widget.clinicId,
-          invitationId: invitation!.id,
-          cancelToken: cancel,
-        );
-      }
-      if (mounted && !cancel.isCancelled) {
-        setState(() {
-          _link = null;
-          _refresh();
-        });
-      }
-    });
+    await _run(
+      remove
+          ? UsageEventActionEnum.removeStaff
+          : UsageEventActionEnum.revokeInvite,
+      (cancel) async {
+        final api = ref.read(clinicApiProvider(widget.uid)).getStaffApi();
+        if (remove) {
+          await api.removeStaff(
+            clinicId: widget.clinicId,
+            accountId: member.accountId,
+            cancelToken: cancel,
+          );
+        } else {
+          await api.revokeInvitation(
+            clinicId: widget.clinicId,
+            invitationId: invitation!.id,
+            cancelToken: cancel,
+          );
+        }
+        if (mounted && !cancel.isCancelled) {
+          setState(() {
+            _link = null;
+            _refresh();
+          });
+        }
+      },
+    );
   }
 
   String _expiry(int milliseconds) {
@@ -184,7 +203,10 @@ class _NativeTeamScreenState extends ConsumerState<NativeTeamScreen> {
     if (identity.asData?.value?.uid != widget.uid ||
         identity.asData?.value?.verified != true) {
       return Scaffold(
-        appBar: AppBar(title: const BookwellBrand()),
+        appBar: AppBar(
+          title: const BookwellBrand(),
+          actions: const [UsageLanguageAction(), UsagePrivacyAction()],
+        ),
         body: Center(
           child: Text(
             identity.isLoading
@@ -202,7 +224,10 @@ class _NativeTeamScreenState extends ConsumerState<NativeTeamScreen> {
     return Directionality(
       textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        appBar: AppBar(title: const BookwellBrand()),
+        appBar: AppBar(
+          title: const BookwellBrand(),
+          actions: const [UsageLanguageAction(), UsagePrivacyAction()],
+        ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -294,7 +319,7 @@ class _NativeTeamScreenState extends ConsumerState<NativeTeamScreen> {
                       OutlinedButton(
                         onPressed: _busy
                             ? null
-                            : () => _run((cancel) async {
+                            : () => _run(null, (cancel) async {
                                 final page =
                                     (await ref
                                             .read(clinicApiProvider(widget.uid))
@@ -492,7 +517,7 @@ class _NativeTeamScreenState extends ConsumerState<NativeTeamScreen> {
                       OutlinedButton(
                         onPressed: _busy
                             ? null
-                            : () => _run((cancel) async {
+                            : () => _run(null, (cancel) async {
                                 final page =
                                     (await ref
                                             .read(clinicApiProvider(widget.uid))

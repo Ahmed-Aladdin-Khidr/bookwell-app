@@ -1,3 +1,5 @@
+import '../../../core/analytics/native_usage_actions.dart';
+import '../../../core/analytics/usage_preferences_sheet.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -31,6 +33,11 @@ class _NativeDirectoryScreenState extends ConsumerState<NativeDirectoryScreen> {
   }
 
   void _apply({bool clear = false}) {
+    final finish = startNativeAction(
+      ref,
+      UsageEventScreenEnum.clinicDirectory,
+      UsageEventActionEnum.filterClinics,
+    );
     FocusManager.instance.primaryFocus?.unfocus();
     if (clear) {
       _specialty.clear();
@@ -42,6 +49,7 @@ class _NativeDirectoryScreenState extends ConsumerState<NativeDirectoryScreen> {
       _after = 0;
       _previous.clear();
     });
+    finish(UsageEventOutcomeEnum.success);
   }
 
   @override
@@ -59,12 +67,7 @@ class _NativeDirectoryScreenState extends ConsumerState<NativeDirectoryScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: const BookwellBrand(),
-          actions: [
-            TextButton(
-              onPressed: () => ref.read(appLanguageProvider.notifier).toggle(),
-              child: Text(ar ? 'English' : 'العربية'),
-            ),
-          ],
+          actions: const [UsageLanguageAction(), UsagePrivacyAction()],
         ),
         body: SafeArea(
           child: Center(
@@ -166,10 +169,18 @@ class _NativeDirectoryScreenState extends ConsumerState<NativeDirectoryScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: 12),
                             child: FilledButton(
-                              onPressed: () => setState(() {
-                                _previous.add(_after);
-                                _after = page.nextAfter!;
-                              }),
+                              onPressed: () {
+                                final finish = startNativeAction(
+                                  ref,
+                                  UsageEventScreenEnum.clinicDirectory,
+                                  UsageEventActionEnum.loadMoreClinics,
+                                );
+                                setState(() {
+                                  _previous.add(_after);
+                                  _after = page.nextAfter!;
+                                });
+                                finish(UsageEventOutcomeEnum.success);
+                              },
                               child: Text(
                                 t('More clinics', 'المزيد من العيادات'),
                               ),
@@ -211,6 +222,7 @@ class _ClinicCard extends StatelessWidget {
           OutlinedButton(
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
+                settings: const RouteSettings(name: 'clinic_profile'),
                 builder: (_) => NativePublicClinicScreen(slug: clinic.slug),
               ),
             ),
@@ -233,7 +245,10 @@ class NativePublicClinicScreen extends ConsumerWidget {
     return Directionality(
       textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        appBar: AppBar(title: const BookwellBrand()),
+        appBar: AppBar(
+          title: const BookwellBrand(),
+          actions: const [UsageLanguageAction(), UsagePrivacyAction()],
+        ),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(

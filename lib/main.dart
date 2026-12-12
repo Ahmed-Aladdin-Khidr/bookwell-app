@@ -1,3 +1,4 @@
+import 'core/analytics/native_usage_boundary.dart';
 import 'core/branding/bookwell_brand.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/i18n/app_language.dart';
@@ -28,14 +29,17 @@ void main() {
 class BookwellApp extends ConsumerWidget {
   const BookwellApp({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
-    locale: Locale(ref.watch(appLanguageProvider)),
-    supportedLocales: const [Locale('en'), Locale('ar')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    title: 'Bookwell',
-    debugShowCheckedModeBanner: false,
-    theme: bookwellTheme(),
-    home: const NativeAuthScreen(),
+  Widget build(BuildContext context, WidgetRef ref) => NativeUsageBoundary(
+    builder: (observer) => MaterialApp(
+      locale: Locale(ref.watch(appLanguageProvider)),
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      title: 'Bookwell',
+      debugShowCheckedModeBanner: false,
+      theme: bookwellTheme(),
+      home: const NativeAuthScreen(),
+      navigatorObservers: [observer],
+    ),
   );
 }
 

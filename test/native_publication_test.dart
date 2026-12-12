@@ -1,6 +1,10 @@
+import 'package:bookwell/core/analytics/native_usage.dart';
+import 'package:bookwell/core/analytics/native_usage_provider.dart';
+import 'package:bookwell_sdk/bookwell_sdk.dart';
+import 'package:flutter/foundation.dart';
+import 'native_usage_test.dart' show MemoryUsagePreferences;
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 import 'package:bookwell/core/branding/bookwell_brand.dart';
 import 'package:bookwell/core/i18n/app_language.dart';
 import 'package:bookwell/core/network/api_providers.dart';
@@ -104,6 +108,7 @@ void main() {
     String language = 'en',
     double scale = 1,
     Stream<AuthIdentity?>? identities,
+    NativeUsage? usage,
   }) async {
     final client = createClinicClient(
       () async => 'synthetic-token',
@@ -113,6 +118,8 @@ void main() {
       ProviderScope(
         key: UniqueKey(),
         overrides: [
+          if (usage != null)
+            nativeUsageProvider.overrideWith((ref) async => usage),
           clinicApiProvider('synthetic').overrideWith((ref) => client),
           authIdentityProvider.overrideWith(
             (ref) =>
@@ -178,6 +185,67 @@ void main() {
     await fill(tester, 'location', 'Synthetic city');
   }
 
+  testWidgets(
+    'native publication metrics exclude entered values and honor privacy switch',
+    (tester) async {
+      final batches = <UsageBatch>[];
+      final usage = NativeUsage(
+        preferences: MemoryUsagePreferences(),
+        platform: defaultTargetPlatform == TargetPlatform.iOS
+            ? UsageEventPlatformEnum.ios
+            : UsageEventPlatformEnum.android,
+        language: () => UsageEventLanguageEnum.en,
+        device: () => UsageEventDeviceEnum.mobile,
+        send: (batch) async {
+          batches.add(batch);
+        },
+      );
+      await usage.initialize();
+      addTearDown(usage.dispose);
+      final adapter = PublicationAdapter()..profile = publicProfile();
+      await mount(tester, adapter, usage: usage);
+      await fill(tester, 'name', 'PRIVATE INPUT NEVER TELEMETRY');
+      await tap(tester, find.widgetWithText(OutlinedButton, 'Save privately'));
+      await usage.flush();
+      final events = batches.expand((batch) => batch.events).toList();
+      expect(
+        events.any(
+          (event) =>
+              event.action == UsageEventActionEnum.savePrivateProfile &&
+              event.event == UsageEventEventEnum.actionAttempt,
+        ),
+        isTrue,
+      );
+      expect(
+        events.any(
+          (event) =>
+              event.action == UsageEventActionEnum.savePrivateProfile &&
+              event.event == UsageEventEventEnum.actionSuccess,
+        ),
+        isTrue,
+      );
+      expect(
+        jsonEncode(events.map((event) => event.toJson()).toList()),
+        isNot(contains('PRIVATE INPUT')),
+      );
+      expect(
+        events.every((event) => event.mode == UsageEventModeEnum.native_),
+        isTrue,
+      );
+      expect(events.every((event) => event.platform == usage.platform), isTrue);
+      await tap(tester, find.byTooltip('Usage privacy'));
+      await tap(tester, find.byType(SwitchListTile));
+      expect(usage.enabled, isFalse);
+      await tap(tester, find.widgetWithText(FilledButton, 'Done'));
+      final previous = batches.length;
+      await fill(tester, 'name', 'SECOND PRIVATE INPUT');
+      await tap(tester, find.widgetWithText(OutlinedButton, 'Save privately'));
+      await usage.flush();
+      expect(adapter.writes.length, 2);
+      expect(batches.length, previous);
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets(
     'native publication starts empty and requires fresh consent after every edit',
     (tester) async {
