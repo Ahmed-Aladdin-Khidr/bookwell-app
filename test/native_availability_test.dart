@@ -214,9 +214,15 @@ void main() {
       );
     }
     await tester.ensureVisible(field(name));
-    await tester.tap(field(name));
+    final editable = find.descendant(
+      of: field(name),
+      matching: find.byType(EditableText),
+    );
+    await tester.ensureVisible(editable);
+    await tester.tap(editable);
     await settle(tester);
-    await tester.enterText(field(name), value);
+    expect(tester.widget<EditableText>(editable).focusNode.hasFocus, isTrue);
+    await tester.enterText(editable, value);
     await tester.pump();
     expect(tester.widget<TextFormField>(field(name)).controller!.text, value);
     await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -497,10 +503,9 @@ void main() {
   testWidgets(
     'Arabic enlarged text keeps the native editor and privacy controls usable',
     (tester) async {
-      tester.view.physicalSize = const Size(320, 900);
-      tester.view.devicePixelRatio = 1;
+      final density = tester.view.devicePixelRatio;
+      tester.view.physicalSize = Size(320 * density, 900 * density);
       addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
       await mount(tester, AvailabilityAdapter(), language: 'ar', scale: 1.3);
       expect(find.text('إضافة وقت موعد'), findsOneWidget);
       await fill(tester, 'public-name', 'ممارس تجريبي');
