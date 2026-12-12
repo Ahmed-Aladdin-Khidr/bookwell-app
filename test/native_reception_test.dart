@@ -54,6 +54,9 @@ class ReceptionAdapter extends AppointmentAdapter {
     Future<void>? cancel,
   ) async {
     final path = options.uri.path;
+    debugPrint(
+      'Reception fixture transport: path=$path; method=${options.method}; reads=$scheduleReads',
+    );
     if (path != '/v1/clinics/7/appointments' && !path.endsWith('/check-in')) {
       return super.fetch(options, stream, cancel);
     }
@@ -68,6 +71,7 @@ class ReceptionAdapter extends AppointmentAdapter {
     var code = 200;
     if (options.method == 'GET') {
       scheduleReads++;
+      debugPrint('Reception fixture schedule: reads=$scheduleReads');
       expect(
         options.queryParameters.keys.every(
           (key) => ['from', 'until', 'limit', 'after'].contains(key),
@@ -313,7 +317,7 @@ void main() {
         adapter.scheduleReads,
         2,
         reason:
-            'role=${tester.widget<NativeReceptionScreen>(find.byType(NativeReceptionScreen)).clinic.role.name}; denied=${find.textContaining("Sign in again or check").evaluate().length}; loadError=${find.textContaining("Appointments could not be loaded").evaluate().length}; requestPaths=${adapter.requests.map((request) => request.uri.path).toList()}',
+            'role=${tester.widget<NativeReceptionScreen>(find.byType(NativeReceptionScreen)).clinic.role.name}; denied=${find.textContaining("Sign in again or check").evaluate().length}; loadError=${find.textContaining("Appointments could not be loaded").evaluate().length}; requestPaths=${adapter.requests.map((request) => '${request.method}:${request.uri.path}').toList()}; confirms=${adapter.confirms}',
       );
       await settle(tester);
       expect(find.text('PRIVATE synthetic patient'), findsOneWidget);
