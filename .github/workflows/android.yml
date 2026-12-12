@@ -31,7 +31,7 @@ jobs:
           if [ ! -x "$RUNNER_TEMP/bookwell-flutter/bin/flutter" ]; then git clone --depth 1 --branch 3.44.5 https://github.com/flutter/flutter.git "$RUNNER_TEMP/bookwell-flutter"; fi
           echo "$RUNNER_TEMP/bookwell-flutter/bin" >> "$GITHUB_PATH"
       - name: Verify release publication policy
-        run: python3 -B -m unittest test_release_gate.py test_apk_signer.py
+        run: python3 -B -m unittest test_release_gate.py test_apk_signer.py test_release_tag.py
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
       - name: Analyze and test mobile client

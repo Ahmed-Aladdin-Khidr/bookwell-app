@@ -80,6 +80,7 @@ jobs:
         if: steps.gate.outputs.ready == 'true'
         run: |
           TAG='${{ steps.gate.outputs.tag }}'
+          python3 tools/ensure-release-tag.py --repo "$GITHUB_REPOSITORY" --tag "$TAG" --sha "$RELEASE_SHA"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft > release-state.json; then
             python3 -c "import json; assert json.load(open('release-state.json'))['isDraft'], 'Refusing to overwrite a published release'"
           else
