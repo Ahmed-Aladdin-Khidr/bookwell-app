@@ -36,6 +36,9 @@ jobs:
         run: flutter pub get --enforce-lockfile
       - name: Analyze and test mobile client
         run: |
+          dart run build_runner build
+          git diff --exit-code -- lib
+          test -z "$(git ls-files --others --exclude-standard -- lib)"
           flutter analyze
           flutter test
       - name: Compile Android debug app

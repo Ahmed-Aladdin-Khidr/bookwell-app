@@ -1,4 +1,5 @@
 import 'email_identity.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -17,7 +18,7 @@ import 'app_policy.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const BookwellApp());
+  runApp(const ProviderScope(child: BookwellApp()));
 }
 
 class BookwellApp extends StatelessWidget {
