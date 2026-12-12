@@ -50,7 +50,7 @@ dependencies:
   bookwell_sdk:
     git:
       url: https://github.com/Ahmed-Aladdin-Khidr/bookwell-sdk.git
-      ref: 16e788425c6546929c142ddee58d23fcd4607b4b
+      ref: f9b5910508fa7840872500e693c78f3ab443b8fb
       path: clients/dart
   dio: ^5.11.1
 
