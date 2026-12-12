@@ -1,3 +1,4 @@
+import '../../clinics/presentation/native_clinic_panel.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -38,10 +39,20 @@ class NativeProfilePanel extends ConsumerWidget {
               ),
             ],
           ),
-          data: (account) => NativeProfileForm(
-            key: ValueKey('$uid:${account.user.id}'),
-            uid: uid,
-            profile: account.user,
+          data: (account) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              NativeClinicPanel(
+                key: ValueKey('clinics:$uid'),
+                uid: uid,
+                clinics: account.clinics,
+              ),
+              NativeProfileForm(
+                key: ValueKey('$uid:${account.user.id}'),
+                uid: uid,
+                profile: account.user,
+              ),
+            ],
           ),
         );
   }
