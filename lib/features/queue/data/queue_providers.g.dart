@@ -294,7 +294,7 @@ final class StaffLiveQueueProvider
   }
 }
 
-String _$staffLiveQueueHash() => r'7386844741576434ac937da93da0fd4b6ac9a3ee';
+String _$staffLiveQueueHash() => r'61672ca4e6d577e691fc56922f39a855c4cca364';
 
 final class StaffLiveQueueFamily extends $Family
     with
