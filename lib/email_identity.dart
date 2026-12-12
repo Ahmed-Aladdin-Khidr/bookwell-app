@@ -26,6 +26,10 @@ class EmailIdentity {
     return value;
   }
 
+  // Firebase's reset handler can set passwords longer than signup's UI limit.
+  static String signInPassword(Map<String, dynamic> data) =>
+      text(data, 'password', maximum: 4096);
+
   static Future<Map<String, dynamic>> handle(
     String operation,
     Map<String, dynamic> data,
@@ -39,7 +43,7 @@ class EmailIdentity {
     if (operation == 'email_sign_in') {
       await auth.signInWithEmailAndPassword(
         email: text(data, 'email').trim(),
-        password: text(data, 'password', maximum: 128),
+        password: signInPassword(data),
       );
     } else if (operation == 'email_sign_up') {
       final name = text(data, 'name', maximum: 100).trim();
