@@ -54,25 +54,18 @@ class ReceptionAdapter extends AppointmentAdapter {
     Future<void>? cancel,
   ) async {
     final path = options.uri.path;
-    debugPrint(
-      'Reception fixture transport: path=$path; method=${options.method}; reads=$scheduleReads',
-    );
     if (path != '/v1/clinics/7/appointments' && !path.endsWith('/check-in')) {
       return super.fetch(options, stream, cancel);
     }
     requests.add(options);
-    if (options.headers['Authorization'] != 'Bearer synthetic-token') {
-      debugPrint(
-        'Reception fixture: authorization mismatch; present=${options.headers.containsKey('Authorization')}; method=${options.method}; path=$path',
-      );
-    }
-    expect(options.headers['Authorization'], 'Bearer synthetic-token');
+    // Live transport callbacks can finish during a guarded UI pump. Flutter
+    // documents expectSync for this case; ordinary expect creates a Dio error.
+    expectSync(options.headers['Authorization'], 'Bearer synthetic-token');
     Object body;
     var code = 200;
     if (options.method == 'GET') {
       scheduleReads++;
-      debugPrint('Reception fixture schedule: reads=$scheduleReads');
-      expect(
+      expectSync(
         options.queryParameters.keys.every(
           (key) => ['from', 'until', 'limit', 'after'].contains(key),
         ),
@@ -98,7 +91,7 @@ class ReceptionAdapter extends AppointmentAdapter {
             as Map,
       );
       staffWrites.add(input);
-      expect(input, {'confirmPresent': true});
+      expectSync(input, {'confirmPresent': true});
       if (hold) {
         unawaited(cancel?.then((_) => cancelled = true));
         return Completer<ResponseBody>().future;
