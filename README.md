@@ -64,3 +64,11 @@ My appointments retains durable history, pagination/retry and confirmation befor
 Eligible physical appointments offer an explicit arrival confirmation on the booked clinic's local calendar day. A request keeps the appointment booked until reception confirms check-in. Video, cancelled, already requested/checked-in and unassigned-clinician appointments do not offer physical arrival. Removed assignments show a handover/contact explanation. A changed or cancelled response is shown accurately and classified as a conflict rather than successful arrival.
 
 The generated0.8 operation sends only confirmPresent=true, with the token bound to the expected UID. Dialog dismissal alone sends nothing; requests cancel on disposal and errors retain a retry path without raw provider details. Native action metrics exclude appointment/contact details and respect opt-out. `integration_test/native_arrival_test.dart` repeats six synthetic clinic-day, presence, retry, changed-state, Arabic enlarged-text, disposal and analytics journeys; real backend account activation and deployed analytics release gates remain separate.
+
+## Native reception
+
+Clinic staff can open a separate native schedule for a clinic-local day. Generated Riverpod state is scoped by verified UID, clinic, day, timezone and a private permission-cache namespace; that namespace is never submitted as server authority. Practitioners receive a read-only assigned schedule, receptionists/owners explicitly verify physical presence before confirming check-in, and patient memberships do not load staff contacts.
+
+Day windows follow the shared pinned timezone database, including23/25-hour DST days and skipped calendar days. Pagination, retry, access-loss contact clearing and disposal cancellation remain explicit. Check-in feedback stays outside the scrolling schedule so it remains visible with enlarged text. Changed-state results are not labelled newly checked in. Native metrics use fixed categories only; patient contacts, IDs and raw errors are excluded and opt-out invalidates completions.
+
+`integration_test/native_reception_test.dart` exercises seven synthetic role/presence/retry/cache/authorization/mobile/date-picker/disposal/analytics journeys on owned Android/iOS runtimes. Final provider identity/migration and deployed per-platform analytics gates remain before public release.
