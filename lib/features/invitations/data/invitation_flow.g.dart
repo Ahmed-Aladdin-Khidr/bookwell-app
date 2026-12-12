@@ -61,7 +61,7 @@ final class InvitationFlowProvider
   }
 }
 
-String _$invitationFlowHash() => r'c9bb0d4ed561976f796c8b14685ca7502ea2d8ce';
+String _$invitationFlowHash() => r'0db16182d22d9584133d3f871681a58b8b821e78';
 
 /// Token is private memory, never a provider family key or serialized state field.
 
