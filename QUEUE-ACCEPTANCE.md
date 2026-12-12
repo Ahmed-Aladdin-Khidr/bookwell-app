@@ -1,0 +1,11 @@
+# Native live clinic queues
+
+Uses the merged OpenAPI SDK0.10.2 and generated Riverpod providers. Public browsing never creates a Firebase identity or attaches a bearer. Private own positions use the current verified UID; staff queues additionally use current clinic membership and a permission-partitioned provider. Only assigned clinicians receive clinical controls. Staff presence separates unverified arrival requests from confirmed physical check-ins and ongoing consultations.
+
+Polling is memory-only,15seconds in foreground, never overlapping. Background/navigation/disposal cancels requests; late responses cannot populate another scope. Transient failures retain a stale label with30/60/120second backoff.401/403 clears private data and stops refresh. Terminal own records stop automatic refresh. Staff pagination refreshes requested windows from page1 and replaces contacts. Confirmed writes invalidate an older in-flight read.
+
+Check-in requires an explicit physical-presence checkbox. Consultation start/complete has deliberate confirmation, with current state rechecked before sending. Open dialogs also observe identity/membership/permission changes and remove private text/controls. Generated requests contain only the exact consent body. Returned appointment status determines categorical analytics success/conflict. Shared analytics privacy epochs prevent outcomes after opt-out while a clinical write is pending.
+
+Source checks: clean Flutter analysis, full regression suite and shared brand verification. `test/features/queue/native_queue_poller_test.dart` covers lifecycle cancellation, late results, no overlap, backoff, permission clearance and terminal stop. `test/native_queue_test.dart` covers generated transport/UI, confirmed clinical lifecycle, no private analytics values, bearer-free public reads, own positions,403 row clearance, open-dialog sign-out,320px Arabic at125%, pending opt-out and changed-response conflicts. `integration_test/native_queue_test.dart` reuses these journeys on real Android/iOS runtimes. Emulator receipts must bind a clean source commit and be collected through the existing saved mobile runner before merge.
+
+No public native release or production account activation is implied. Deployed all-platform analytics, actual provider lifecycle acceptance and complete-product release gates remain separate.

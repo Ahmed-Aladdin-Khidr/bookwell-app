@@ -1,3 +1,4 @@
+import '../../queue/presentation/native_queue_screen.dart';
 import '../data/action_outcome.dart';
 import '../data/clinic_arrival.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
@@ -382,6 +383,31 @@ class _NativeAppointmentListState extends ConsumerState<NativeAppointmentList> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 Text(appointmentStatus(item.status, ar)),
+                if (item.kind == PatientAppointmentKindEnum.clinic &&
+                    [
+                      PatientAppointmentStatusEnum.scheduled,
+                      PatientAppointmentStatusEnum.checkedIn,
+                      PatientAppointmentStatusEnum.inConsultation,
+                    ].contains(item.status))
+                  OutlinedButton(
+                    onPressed: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          settings: const RouteSettings(name: 'patient_queue'),
+                          builder: (_) => NativePatientQueueScreen(
+                            uid: widget.uid,
+                            appointment: item,
+                          ),
+                        ),
+                      );
+                      if (mounted) {
+                        ref.invalidate(myAppointmentsProvider(widget.uid));
+                      }
+                    },
+                    child: Text(
+                      t('View clinic queue', 'عرض قائمة انتظار العيادة'),
+                    ),
+                  ),
                 NativeSlotCard(
                   slot: PublicSlot(
                     id: item.slotId,
