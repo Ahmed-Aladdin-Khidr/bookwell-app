@@ -16,6 +16,10 @@ class UsageNavigationObserver extends NavigatorObserver {
     final screen = switch (name) {
       '/' => rootScreen(),
       'directory' || 'clinic_profile' => UsageEventScreenEnum.clinicDirectory,
+      'reception' =>
+        rootScreen() == UsageEventScreenEnum.profile
+            ? UsageEventScreenEnum.clinic
+            : rootScreen(),
       'publication' => UsageEventScreenEnum.clinicPublication,
       'team' => UsageEventScreenEnum.staffTeam,
       'availability' ||

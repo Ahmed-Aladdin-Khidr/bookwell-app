@@ -1,3 +1,4 @@
+import '../../reception/presentation/native_reception_screen.dart';
 import '../../availability/presentation/native_availability_screen.dart';
 import '../../../core/analytics/native_usage_actions.dart';
 import '../../directory/presentation/native_publication_screen.dart';
@@ -171,6 +172,22 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
                         ),
                       ),
                       child: Text(text('Appointment times', 'أوقات المواعيد')),
+                    ),
+                  if (clinic.isOwner ||
+                      clinic.role != ClinicMembershipRoleEnum.patient)
+                    OutlinedButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          settings: const RouteSettings(name: 'reception'),
+                          builder: (_) => NativeReceptionScreen(
+                            uid: widget.uid,
+                            clinic: clinic,
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        text('Clinic appointments', 'مواعيد العيادة'),
+                      ),
                     ),
                   if (clinic.isOwner)
                     OutlinedButton(
