@@ -1,3 +1,4 @@
+import '../data/clinic_arrival.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -150,6 +151,96 @@ class _NativeAppointmentListState extends ConsumerState<NativeAppointmentList> {
     }
   }
 
+  Future<void> _arrive(PatientAppointment item) async {
+    if (_busy || _confirming) return;
+    _confirming = true;
+    try {
+      final approved = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(
+            t("Tell reception you are here?", 'إبلاغ الاستقبال بوصولك؟'),
+          ),
+          content: Text(
+            t(
+              'Reception will verify your presence before check-in.',
+              'سيتحقق الاستقبال من حضورك قبل تسجيل الوصول.',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(t('Not yet', 'ليس الآن')),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(t('Send arrival request', 'إرسال طلب الوصول')),
+            ),
+          ],
+        ),
+      );
+      if (approved != true || !mounted) return;
+      setState(() {
+        _busy = true;
+        _notice = null;
+      });
+      final finish = startNativeAction(
+        ref,
+        UsageEventScreenEnum.appointment,
+        UsageEventActionEnum.requestArrival,
+      );
+      final cancel = CancelToken();
+      _request = cancel;
+      try {
+        final updated =
+            (await ref
+                    .read(clinicApiProvider(widget.uid))
+                    .getAppointmentsApi()
+                    .requestAppointmentArrival(
+                      appointmentId: item.id,
+                      arrivalRequest: ArrivalRequest(confirmPresent: true),
+                      cancelToken: cancel,
+                    ))
+                .data;
+        if (updated == null) throw const FormatException('missing_appointment');
+        if (mounted && !cancel.isCancelled) {
+          setState(() {
+            final index = _items.indexWhere((old) => old.id == item.id);
+            if (index >= 0) _items[index] = updated;
+            _notice =
+                updated.status == PatientAppointmentStatusEnum.scheduled &&
+                    updated.arrivalRequestedAt != null
+                ? 'arrival'
+                : updated.status == PatientAppointmentStatusEnum.checkedIn
+                ? 'checkedIn'
+                : 'changed';
+          });
+        }
+        final accepted =
+            (updated.status == PatientAppointmentStatusEnum.scheduled &&
+                updated.arrivalRequestedAt != null) ||
+            updated.status == PatientAppointmentStatusEnum.checkedIn;
+        finish(
+          cancel.isCancelled
+              ? UsageEventOutcomeEnum.cancelled
+              : accepted
+              ? UsageEventOutcomeEnum.success
+              : UsageEventOutcomeEnum.conflict,
+        );
+      } catch (error) {
+        finish(
+          cancel.isCancelled
+              ? UsageEventOutcomeEnum.cancelled
+              : nativeOutcome(error),
+        );
+        if (mounted && !cancel.isCancelled) setState(() => _notice = 'failed');
+      }
+    } finally {
+      _confirming = false;
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _cancel(PatientAppointment item) async {
     if (_busy || _confirming) return;
     _confirming = true;
@@ -241,14 +332,25 @@ class _NativeAppointmentListState extends ConsumerState<NativeAppointmentList> {
         if (_notice != null)
           Semantics(
             liveRegion: true,
-            child: Text(
-              _notice == 'cancelled'
-                  ? t('Appointment cancelled.', 'تم إلغاء الموعد.')
-                  : t(
-                      'We could not confirm the change. Your appointment is kept. Try again.',
-                      'تعذر تأكيد التغيير. احتفظنا بموعدك. حاول مرة أخرى.',
-                    ),
-            ),
+            child: Text(switch (_notice) {
+              'cancelled' => t('Appointment cancelled.', 'تم إلغاء الموعد.'),
+              'arrival' => t(
+                'Arrival sent to reception. Please wait for reception to confirm check-in.',
+                'تم إبلاغ الاستقبال بوصولك. انتظر تأكيد تسجيل الوصول من الاستقبال.',
+              ),
+              'checkedIn' => t(
+                'Reception has already confirmed your arrival.',
+                'أكد الاستقبال وصولك بالفعل.',
+              ),
+              'changed' => t(
+                'Your appointment has changed. Review its current status or contact the clinic.',
+                'تغيّر موعدك. راجع حالته الحالية أو تواصل مع العيادة.',
+              ),
+              _ => t(
+                'We could not confirm the change. Your appointment is kept. Try again.',
+                'تعذر تأكيد التغيير. احتفظنا بموعدك. حاول مرة أخرى.',
+              ),
+            }),
           ),
         if (_failed) ...[
           Text(
@@ -309,6 +411,30 @@ class _NativeAppointmentListState extends ConsumerState<NativeAppointmentList> {
                       item.clinic.publicEmail,
                     ].where((value) => value.isNotEmpty).join(' · '),
                     textDirection: TextDirection.ltr,
+                  ),
+                if (!item.practitionerAvailable &&
+                    [
+                      PatientAppointmentStatusEnum.scheduled,
+                      PatientAppointmentStatusEnum.checkedIn,
+                    ].contains(item.status))
+                  Text(
+                    t(
+                      'This clinician is no longer assigned. Contact the clinic to confirm your appointment.',
+                      'لم يعد هذا الممارس مُعيّنًا للموعد. تواصل مع العيادة لتأكيد موعدك.',
+                    ),
+                  ),
+                if (item.status == PatientAppointmentStatusEnum.scheduled &&
+                    item.arrivalRequestedAt != null)
+                  Text(
+                    t(
+                      'Waiting for reception to confirm your arrival.',
+                      'في انتظار تأكيد الاستقبال لوصولك.',
+                    ),
+                  ),
+                if (canRequestClinicArrival(item))
+                  FilledButton(
+                    onPressed: _busy ? null : () => _arrive(item),
+                    child: Text(t("I'm at the clinic", 'أنا في العيادة')),
                   ),
                 if ([
                   PatientAppointmentStatusEnum.scheduled,
