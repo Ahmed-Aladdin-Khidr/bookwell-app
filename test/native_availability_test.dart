@@ -214,7 +214,11 @@ void main() {
       );
     }
     await tester.ensureVisible(field(name));
+    await tester.tap(field(name));
+    await settle(tester);
     await tester.enterText(field(name), value);
+    await tester.pump();
+    expect(tester.widget<TextFormField>(field(name)).controller!.text, value);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(tester);
