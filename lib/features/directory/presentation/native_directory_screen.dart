@@ -1,3 +1,4 @@
+import '../../queue/presentation/native_queue_screen.dart';
 import '../../availability/presentation/native_availability_screen.dart';
 import '../../../core/analytics/native_usage_actions.dart';
 import '../../../core/analytics/usage_preferences_sheet.dart';
@@ -312,6 +313,21 @@ class NativePublicClinicScreen extends ConsumerWidget {
                                   'Available appointment times',
                                   'أوقات المواعيد المتاحة',
                                 ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  settings: const RouteSettings(
+                                    name: 'public_queue',
+                                  ),
+                                  builder: (_) =>
+                                      NativePublicQueueScreen(clinic: clinic),
+                                ),
+                              ),
+                              child: Text(
+                                t('At the clinic now', 'في العيادة الآن'),
                               ),
                             ),
                             if (description.isNotEmpty) ...[

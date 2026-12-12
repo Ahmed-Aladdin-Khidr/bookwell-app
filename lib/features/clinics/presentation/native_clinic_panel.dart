@@ -1,3 +1,4 @@
+import '../../queue/presentation/native_staff_queue_screen.dart';
 import '../../reception/presentation/native_reception_screen.dart';
 import '../../availability/presentation/native_availability_screen.dart';
 import '../../../core/analytics/native_usage_actions.dart';
@@ -187,6 +188,22 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
                       ),
                       child: Text(
                         text('Clinic appointments', 'مواعيد العيادة'),
+                      ),
+                    ),
+                  if (clinic.isOwner ||
+                      clinic.role != ClinicMembershipRoleEnum.patient)
+                    OutlinedButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          settings: const RouteSettings(name: 'staff_queue'),
+                          builder: (_) => NativeStaffQueueScreen(
+                            uid: widget.uid,
+                            clinic: clinic,
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        text('Live clinic desk', 'مكتب العيادة المباشر'),
                       ),
                     ),
                   if (clinic.isOwner)
