@@ -1,3 +1,4 @@
+import '../../directory/presentation/native_directory_screen.dart';
 import '../../profile/presentation/native_profile_panel.dart';
 import '../../../core/branding/bookwell_brand.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -162,6 +163,16 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const NativeDirectoryScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.search),
+                      label: Text(text('Browse clinics', 'تصفح العيادات')),
+                    ),
+                    const SizedBox(height: 20),
                     Text(
                       text(
                         'Your next step, made clear.',
