@@ -1,3 +1,4 @@
+import '../../directory/presentation/native_publication_screen.dart';
 import '../../staff/presentation/native_team_screen.dart';
 import 'dart:convert';
 import 'dart:math';
@@ -153,6 +154,21 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
                         ),
                       ),
                       child: Text(text('Manage team', 'إدارة الفريق')),
+                    ),
+                  if (clinic.isOwner)
+                    OutlinedButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => NativePublicationScreen(
+                            uid: widget.uid,
+                            clinicId: clinic.clinicId,
+                            slug: clinic.slug,
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        text('Public clinic profile', 'الملف العام للعيادة'),
+                      ),
                     ),
                 ],
               ),
