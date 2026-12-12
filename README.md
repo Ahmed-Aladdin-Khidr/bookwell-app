@@ -1,5 +1,8 @@
 # Bookwell app
 
+> Native rewrite in progress: the development entry point now uses real Flutter account widgets, not a WebView. Google/email signup, verification, recovery and EN/AR are implemented in the native-auth feature. The signed-in clinic workspace is explicitly pending API integration. Existing public APK remains the last verified hybrid prototype; automatic publication is held until full native/analytics acceptance.
+
+
 Bilingual Flutter Android/iOS client for [Bookwell](https://booking.aladdinpop.com/). WordPress marketing, clinic data and the authenticated REST API live in [the separate backend repository](https://github.com/Ahmed-Aladdin-Khidr/bookwell).
 
 ## Development
