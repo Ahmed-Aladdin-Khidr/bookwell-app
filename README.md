@@ -1,22 +1,28 @@
 # Bookwell app
 
-> Native rewrite in progress: the development entry point now uses real Flutter account widgets, not a WebView. Google/email signup, verification, recovery and EN/AR are implemented in the native-auth feature. The signed-in clinic workspace is explicitly pending API integration. Existing public APK remains the last verified hybrid prototype; automatic publication is held until full native/analytics acceptance.
+Native Flutter Android/iOS client for the bilingual Bookwell clinic platform, built for all clinic specialties. The development app uses Flutter account and profile widgets with the shared Bookwell logo and calm healthcare theme. The public APK remains the last verified hybrid prototype; publication is held until the complete native workflows and per-platform analytics pass acceptance.
 
+## Platform repositories
 
-Bilingual Flutter Android/iOS client for [Bookwell](https://booking.aladdinpop.com/). WordPress marketing, clinic data and the authenticated REST API live in [the separate backend repository](https://github.com/Ahmed-Aladdin-Khidr/bookwell).
+- [WordPress marketing](https://github.com/Ahmed-Aladdin-Khidr/bookwell)
+- [React browser/PWA client](https://github.com/Ahmed-Aladdin-Khidr/bookwell-web)
+- [Independent JavaScript API and D1](https://github.com/Ahmed-Aladdin-Khidr/bookwell-api)
+- [Shared OpenAPI and generated clients](https://github.com/Ahmed-Aladdin-Khidr/bookwell-sdk)
 
-## Development
+Firebase provides Google and email/password identity, signup, verification and recovery. Verified users load and edit their name, optional phone and preferred language through the generated account API at `https://api.booking.aladdinpop.com/v1`. The SDK is pinned to reviewed commit `f9b5910508fa7840872500e693c78f3ab443b8fb`. Riverpod generates UID-scoped account/loading/error state; disposal cancels requests, and token reads verify the expected UID before and after refresh. Tokens do not follow redirects or leave the fixed HTTPS API origin. No profile values enter analytics or persistent client caches.
 
-Flutter3.44.5. Run `flutter pub get --enforce-lockfile`, `flutter analyze`, `flutter test`, and `flutter build apk --debug`. Android and iOS CI live in this repository. Each feature has its own PR.
+Production account writes remain disabled pending migration and identity-liveness acceptance. Native clinic setup, staff, appointments, queue, consultations, tutorials and analytics gates are unfinished. Legacy WebView code remains unused by the development entry point and is retained temporarily for the older prototype; it is not the intended native architecture.
 
-Release builds need BOOKWELL_KEYSTORE_FILE and BOOKWELL_KEYSTORE_PASSWORD in the process environment; they never use debug signing as a fallback. Never commit the keystore, credentials, local.properties or generated builds.
+## Development and verification
 
-The client opens the private WordPress `/app/` or `/ar/app/` route. Native Google authentication uses a bridge restricted to the exact HTTPS app origin. WordPress supplies public Firebase identifiers and independently validates tokens and tenant permissions. Camera/microphone access requires the private consultation page and OS consent.
+Use Flutter3.44.5. Run `flutter pub get --enforce-lockfile`, `dart run build_runner build`, `flutter analyze`, `flutter test`, and `node tools/brand/generate.mjs --check`. Android/iOS CI builds and verifies generated-source drift. Each feature has its own PR.
 
-## Distribution
+`integration_test/native_profile_test.dart` runs the synthetic account/profile wire and UI journeys on an Android emulator or iOS simulator, including Arabic saves, recovery from failed saves and narrow-screen enlarged text. It creates no real accounts, sends no emails and writes no production records. Emulator tests do not establish completed real-token backend acceptance.
 
-Public web/PWA is the universal free route. Android APK publication and automatic website release metadata are part of the release pipeline work, not established by a successful debug build. iOS simulator builds do not provide a publicly installable iPhone app; the free public iPhone route is the installed web app.
+Release builds require private `BOOKWELL_KEYSTORE_FILE` and `BOOKWELL_KEYSTORE_PASSWORD` environment values and never fall back to debug signing. Never commit keys, credentials, local.properties or generated builds.
 
-## Repository split
+## Free distribution
 
-Extracted from `apps/bookwell` in the WordPress repository with `git subtree split`, preserving the app commits. The merged Android foundation is on main; the pending iOS feature is transferred as its own PR. The WordPress cleanup PR removes its old app directory and native workflows after this repository is established.
+The web/PWA is the free public route, including iPhone installation. Android uses a signed APK download. Release automation updates shared website metadata only after a verified public release; builds alone do not establish availability. iOS simulator builds do not produce a publicly installable iPhone app.
+
+The app repository was extracted using `git subtree split`, preserving its original history. WordPress marketing, React, Flutter, backend and contract now have independent feature/release histories.

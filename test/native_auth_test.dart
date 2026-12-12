@@ -1,3 +1,5 @@
+import 'package:bookwell_sdk/bookwell_sdk.dart' as sdk;
+import 'package:bookwell/features/profile/data/account_provider.dart';
 import 'dart:async';
 import 'package:bookwell/features/auth/data/auth_gateway.dart';
 import 'package:bookwell/features/auth/data/auth_providers.dart';
@@ -53,7 +55,21 @@ void main() {
   Future<void> mount(WidgetTester tester, FakeGateway gateway) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [authGatewayProvider.overrideWith((ref) async => gateway)],
+        overrides: [
+          authGatewayProvider.overrideWith((ref) async => gateway),
+          accountProvider('synthetic').overrideWith(
+            (ref) async => sdk.Account(
+              user: sdk.User(
+                id: 1,
+                name: 'Synthetic',
+                email: 'qa@example.invalid',
+                phone: '',
+                language: sdk.UserLanguageEnum.en,
+              ),
+              clinics: [],
+            ),
+          ),
+        ],
         child: const BookwellApp(),
       ),
     );
@@ -116,19 +132,20 @@ void main() {
       await gateway.changes.close();
     },
   );
-  testWidgets('verification refresh unlocks only the signed-in placeholder', (
-    tester,
-  ) async {
-    final gateway = FakeGateway()
-      ..user = const AuthIdentity(uid: 'synthetic', verified: false);
-    await mount(tester, gateway);
-    expect(find.text('Check your email'), findsOneWidget);
-    final button = find.text('I’ve verified my email');
-    await tester.ensureVisible(button);
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-    expect(find.text('You’re signed in'), findsOneWidget);
-    expect(find.textContaining('workspace is being connected'), findsOneWidget);
-    await gateway.changes.close();
-  });
+  testWidgets(
+    'verification refresh opens the native profile only after verification',
+    (tester) async {
+      final gateway = FakeGateway()
+        ..user = const AuthIdentity(uid: 'synthetic', verified: false);
+      await mount(tester, gateway);
+      expect(find.text('Check your email'), findsOneWidget);
+      final button = find.text('I’ve verified my email');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text('You’re signed in'), findsOneWidget);
+      expect(find.text('Your profile'), findsOneWidget);
+      await gateway.changes.close();
+    },
+  );
 }

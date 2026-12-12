@@ -1,3 +1,4 @@
+import '../../profile/presentation/native_profile_panel.dart';
 import '../../../core/branding/bookwell_brand.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -265,14 +266,16 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
       Text(
         user.verified
             ? text(
-                'The new clinic workspace is being connected. Your appointments have not been changed.',
-                'نعمل على ربط مساحة عمل العيادة الجديدة. لم تتغير مواعيدك.',
+                'Manage your profile and clinic workspace.',
+                'أدر ملفك الشخصي ومساحة عمل عيادتك.',
               )
             : text(
                 'Verify your email before opening your clinic workspace.',
                 'أكّد بريدك الإلكتروني قبل فتح مساحة عمل العيادة.',
               ),
       ),
+      if (user.verified)
+        NativeProfilePanel(key: ValueKey(user.uid), uid: user.uid),
       if (!user.verified) ...[
         const SizedBox(height: 20),
         FilledButton(

@@ -51,10 +51,17 @@ void main() {
         transport: Dio()..httpClientAdapter = adapter,
       );
       final container = ProviderContainer(
-        overrides: [clinicApiProvider.overrideWith((ref) => client)],
+        overrides: [
+          clinicApiProvider('synthetic').overrideWith((ref) => client),
+        ],
       );
       addTearDown(container.dispose);
-      final account = await container.read(accountProvider.future);
+      final subscription = container.listen(
+        accountProvider('synthetic'),
+        (_, _) {},
+      );
+      addTearDown(subscription.close);
+      final account = await container.read(accountProvider('synthetic').future);
       expect(account.user.id, 1);
       expect(account.user.name, 'QA');
       expect(adapter.last!.headers['Authorization'], 'Bearer synthetic-token');
