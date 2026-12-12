@@ -1,3 +1,5 @@
+import '../../../core/analytics/native_usage_actions.dart';
+import '../../../core/analytics/usage_preferences_sheet.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -35,12 +37,7 @@ class NativePublicationScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const BookwellBrand(),
-          actions: [
-            TextButton(
-              onPressed: () => ref.read(appLanguageProvider.notifier).toggle(),
-              child: Text(ar ? 'English' : 'العربية'),
-            ),
-          ],
+          actions: const [UsageLanguageAction(), UsagePrivacyAction()],
         ),
         body: SafeArea(
           child: Center(
@@ -158,9 +155,19 @@ class _PublicationEditorState extends ConsumerState<_PublicationEditor> {
           : entry.value.text.trim(),
   });
   Future<void> _save({bool publish = false, bool withdraw = false}) async {
-    if (_busy ||
-        (!withdraw && !(_form.currentState?.validate() ?? false)) ||
+    if (_busy) return;
+    final finish = startNativeAction(
+      ref,
+      UsageEventScreenEnum.clinicPublication,
+      withdraw
+          ? UsageEventActionEnum.withdrawClinic
+          : publish
+          ? UsageEventActionEnum.publishClinic
+          : UsageEventActionEnum.savePrivateProfile,
+    );
+    if ((!withdraw && !(_form.currentState?.validate() ?? false)) ||
         (publish && !_consent)) {
+      finish(UsageEventOutcomeEnum.validation);
       return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
@@ -188,6 +195,7 @@ class _PublicationEditorState extends ConsumerState<_PublicationEditor> {
                   ))
               .data;
       if (result == null) throw const FormatException('missing_publication');
+      finish(UsageEventOutcomeEnum.success);
       if (!mounted || cancel.isCancelled) return;
       setState(() {
         _published = result.published;
@@ -204,7 +212,8 @@ class _PublicationEditorState extends ConsumerState<_PublicationEditor> {
             ? 'public'
             : 'private';
       });
-    } catch (_) {
+    } catch (error) {
+      finish(nativeOutcome(error));
       if (mounted && !cancel.isCancelled) setState(() => _failed = true);
     } finally {
       if (mounted && !cancel.isCancelled) setState(() => _busy = false);

@@ -1,3 +1,4 @@
+import '../../../core/analytics/native_usage_actions.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -22,19 +23,21 @@ Future<DirectoryPage> publicClinics(
   String location = '',
   int after = 0,
 }) async {
-  final cancel = CancelToken();
-  ref.onDispose(cancel.cancel);
-  final result = await ref
-      .watch(publicDirectoryApiProvider)
-      .listPublicClinics(
-        specialty: specialty.isEmpty ? null : specialty,
-        location: location.isEmpty ? null : location,
-        after: after,
-        limit: 12,
-        cancelToken: cancel,
-      );
-  if (result.data == null) throw const FormatException('missing_directory');
-  return result.data!;
+  return loadNative(ref, UsageEventScreenEnum.clinicDirectory, () async {
+    final cancel = CancelToken();
+    ref.onDispose(cancel.cancel);
+    final result = await ref
+        .watch(publicDirectoryApiProvider)
+        .listPublicClinics(
+          specialty: specialty.isEmpty ? null : specialty,
+          location: location.isEmpty ? null : location,
+          after: after,
+          limit: 12,
+          cancelToken: cancel,
+        );
+    if (result.data == null) throw const FormatException('missing_directory');
+    return result.data!;
+  });
 }
 
 @Riverpod(retry: directoryRetry)
@@ -44,11 +47,13 @@ Future<PublicClinic> publicClinic(Ref ref, String slug) async {
   ).hasMatch(slug)) {
     throw const FormatException('invalid_clinic');
   }
-  final cancel = CancelToken();
-  ref.onDispose(cancel.cancel);
-  final result = await ref
-      .watch(publicDirectoryApiProvider)
-      .getPublicClinic(slug: slug, cancelToken: cancel);
-  if (result.data == null) throw const FormatException('missing_clinic');
-  return result.data!;
+  return loadNative(ref, UsageEventScreenEnum.clinicDirectory, () async {
+    final cancel = CancelToken();
+    ref.onDispose(cancel.cancel);
+    final result = await ref
+        .watch(publicDirectoryApiProvider)
+        .getPublicClinic(slug: slug, cancelToken: cancel);
+    if (result.data == null) throw const FormatException('missing_clinic');
+    return result.data!;
+  });
 }

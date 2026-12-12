@@ -116,7 +116,7 @@ final class PublicClinicsProvider
   }
 }
 
-String _$publicClinicsHash() => r'675d9a15b02a306afc03efd786d1973f1a3200d4';
+String _$publicClinicsHash() => r'1f977b9626f1bb34da6a4fca78f0417df1c6063e';
 
 final class PublicClinicsFamily extends $Family
     with
@@ -201,7 +201,7 @@ final class PublicClinicProvider
   }
 }
 
-String _$publicClinicHash() => r'442a716cda6e28e4f24e83b86e4262838d51b497';
+String _$publicClinicHash() => r'b1b8e219ca6fdc6fece50d28aba728a4bccc9960';
 
 final class PublicClinicFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<PublicClinic>, String> {

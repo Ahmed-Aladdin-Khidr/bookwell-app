@@ -66,7 +66,7 @@ final class ClinicPublicationProvider
   }
 }
 
-String _$clinicPublicationHash() => r'30fa8d72c2a21dbe88aeedd3cde18e8caf9f2c59';
+String _$clinicPublicationHash() => r'4e9713a244c602d16490ba66e0bbb64e3e71fcd0';
 
 final class ClinicPublicationFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<DirectorySettings>, (String, int)> {

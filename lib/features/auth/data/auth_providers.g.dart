@@ -46,7 +46,7 @@ final class AuthGatewayProvider
   }
 }
 
-String _$authGatewayHash() => r'b47921ba84d0a4d7db21f3d975ca0b2ac1454018';
+String _$authGatewayHash() => r'20658baeae90b334d3e72193c34da65ad107c3de';
 
 @ProviderFor(authIdentity)
 final authIdentityProvider = AuthIdentityProvider._();

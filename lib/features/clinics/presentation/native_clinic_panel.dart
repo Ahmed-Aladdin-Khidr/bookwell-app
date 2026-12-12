@@ -1,3 +1,4 @@
+import '../../../core/analytics/native_usage_actions.dart';
 import '../../directory/presentation/native_publication_screen.dart';
 import '../../staff/presentation/native_team_screen.dart';
 import 'dart:convert';
@@ -41,7 +42,16 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
   }
 
   Future<void> _create() async {
-    if (_busy || !_form.currentState!.validate()) return;
+    if (_busy) return;
+    final finish = startNativeAction(
+      ref,
+      UsageEventScreenEnum.clinicSetup,
+      UsageEventActionEnum.createClinic,
+    );
+    if (!_form.currentState!.validate()) {
+      finish(UsageEventOutcomeEnum.validation);
+      return;
+    }
     FocusManager.instance.primaryFocus?.unfocus();
     final name = _name.text.trim(), zone = _zone.text.trim();
     if (_pending == null ||
@@ -69,6 +79,7 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
           .createClinic(clinicCreate: _pending!, cancelToken: request);
       final clinic = response.data;
       if (clinic == null) throw const FormatException('missing_clinic');
+      finish(UsageEventOutcomeEnum.success);
       if (mounted) {
         setState(() {
           if (!_created.any((item) => item.clinicId == clinic.clinicId)) {
@@ -79,7 +90,8 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
           _saved = true;
         });
       }
-    } catch (_) {
+    } catch (error) {
+      finish(nativeOutcome(error));
       if (mounted) setState(() => _saved = false);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -146,6 +158,7 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
+                          settings: const RouteSettings(name: 'team'),
                           builder: (_) => NativeTeamScreen(
                             uid: widget.uid,
                             clinicId: clinic.clinicId,
@@ -159,6 +172,7 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
                     OutlinedButton(
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
+                          settings: const RouteSettings(name: 'publication'),
                           builder: (_) => NativePublicationScreen(
                             uid: widget.uid,
                             clinicId: clinic.clinicId,

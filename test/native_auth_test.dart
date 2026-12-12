@@ -121,7 +121,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final gateway = FakeGateway();
       await mount(tester, gateway);
-      await tester.tap(find.text('العربية'));
+      await tester.tap(find.byTooltip('العربية'));
       await tester.pumpAndSettle();
       expect(find.text('المتابعة باستخدام Google'), findsOneWidget);
       expect(
