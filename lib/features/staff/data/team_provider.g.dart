@@ -67,7 +67,7 @@ final class ClinicTeamProvider
   }
 }
 
-String _$clinicTeamHash() => r'b4d1695e1955d29437b04ba68c301ee577ba45a9';
+String _$clinicTeamHash() => r'fa540f3b2f59a2b6ef2326c8747ccd2cb16854ab';
 
 /// Generated loading/error/data state is scoped to the signed-in identity and clinic.
 
