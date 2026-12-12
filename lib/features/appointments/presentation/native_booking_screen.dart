@@ -1,3 +1,4 @@
+import '../data/action_outcome.dart';
 import 'appointment_status.dart';
 import 'dart:convert';
 import 'dart:math';
@@ -198,7 +199,7 @@ class _NativeBookingFormState extends ConsumerState<NativeBookingForm> {
       }
       setState(() => _result = result);
       ref.invalidate(myAppointmentsProvider(widget.uid));
-      finish(UsageEventOutcomeEnum.success);
+      finish(appointmentActionOutcome(AppointmentAction.book, result));
     } catch (error) {
       finish(
         cancel.isCancelled

@@ -1,3 +1,4 @@
+import '../data/action_outcome.dart';
 import '../data/clinic_arrival.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
@@ -211,21 +212,16 @@ class _NativeAppointmentListState extends ConsumerState<NativeAppointmentList> {
                 updated.status == PatientAppointmentStatusEnum.scheduled &&
                     updated.arrivalRequestedAt != null
                 ? 'arrival'
-                : updated.status == PatientAppointmentStatusEnum.checkedIn
+                : updated.status == PatientAppointmentStatusEnum.checkedIn &&
+                      updated.checkedInAt != null
                 ? 'checkedIn'
                 : 'changed';
           });
         }
-        final accepted =
-            (updated.status == PatientAppointmentStatusEnum.scheduled &&
-                updated.arrivalRequestedAt != null) ||
-            updated.status == PatientAppointmentStatusEnum.checkedIn;
         finish(
           cancel.isCancelled
               ? UsageEventOutcomeEnum.cancelled
-              : accepted
-              ? UsageEventOutcomeEnum.success
-              : UsageEventOutcomeEnum.conflict,
+              : appointmentActionOutcome(AppointmentAction.arrive, updated),
         );
       } catch (error) {
         finish(
@@ -292,13 +288,15 @@ class _NativeAppointmentListState extends ConsumerState<NativeAppointmentList> {
           setState(() {
             final index = _items.indexWhere((old) => old.id == item.id);
             if (index >= 0) _items[index] = updated;
-            _notice = 'cancelled';
+            _notice = updated.status == PatientAppointmentStatusEnum.cancelled
+                ? 'cancelled'
+                : 'changed';
           });
         }
         finish(
           cancel.isCancelled
               ? UsageEventOutcomeEnum.cancelled
-              : UsageEventOutcomeEnum.success,
+              : appointmentActionOutcome(AppointmentAction.cancel, updated),
         );
       } catch (error) {
         finish(
