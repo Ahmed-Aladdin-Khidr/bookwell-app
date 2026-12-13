@@ -4,21 +4,25 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('identity bridge accepts only the exact HTTPS app origin and paths', () {
     expect(
-      AppPolicy.isPrivate(Uri.parse('https://booking.aladdinpop.com/app/')),
+      AppPolicy.isPrivate(
+        Uri.parse('https://app.bookwell.aladdinpop.com/app/'),
+      ),
       isTrue,
     );
     expect(
       AppPolicy.isPrivate(
-        Uri.parse('https://booking.aladdinpop.com/ar/app/?clinic=2'),
+        Uri.parse('https://app.bookwell.aladdinpop.com/ar/app/?clinic=2'),
       ),
       isTrue,
     );
     for (final url in [
-      'http://booking.aladdinpop.com/app/',
-      'https://booking.aladdinpop.com.attacker.test/app/',
-      'https://attacker@booking.aladdinpop.com/app/',
-      'https://booking.aladdinpop.com:8443/app/',
-      'https://booking.aladdinpop.com/wp-admin/',
+      'http://app.bookwell.aladdinpop.com/app/',
+      'https://app.bookwell.aladdinpop.com.attacker.test/app/',
+      'https://attacker@app.bookwell.aladdinpop.com/app/',
+      'https://app.bookwell.aladdinpop.com:8443/app/',
+      'https://app.bookwell.aladdinpop.com/wp-admin/',
+      'https://booking.aladdinpop.com/app/',
+      'https://app.booking.aladdinpop.com/app/',
       'javascript:alert(1)',
       'file:///app/',
     ]) {
