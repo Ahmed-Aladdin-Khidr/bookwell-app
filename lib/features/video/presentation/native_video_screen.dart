@@ -14,15 +14,27 @@ import '../data/video_gateway.dart';
 import '../data/video_providers.dart';
 import '../domain/native_peer_call.dart';
 
+/// Native platform boundaries are injectable for consent/lifecycle widget tests.
+typedef NativeCallFactory =
+    NativePeerCall Function(
+      NativeVideoGateway gateway, {
+      required void Function(NativeCallPhase, NativeCallFailure?) onState,
+      required void Function(MediaStream?, MediaStream?) onStreams,
+    });
+
 class NativeVideoScreen extends ConsumerStatefulWidget {
   const NativeVideoScreen({
     required this.uid,
     required this.appointmentId,
     this.clinicId,
+    this.callFactory,
+    this.rendererFactory,
     super.key,
   });
   final String uid, appointmentId;
   final int? clinicId;
+  final NativeCallFactory? callFactory;
+  final RTCVideoRenderer Function()? rendererFactory;
   @override
   ConsumerState<NativeVideoScreen> createState() => _NativeVideoScreenState();
 }
@@ -231,7 +243,8 @@ class _NativeVideoScreenState extends ConsumerState<NativeVideoScreen>
       _audioOnly = audioOnly;
       _error = null;
     });
-    final local = RTCVideoRenderer(), remote = RTCVideoRenderer();
+    final renderer = widget.rendererFactory ?? RTCVideoRenderer.new;
+    final local = renderer(), remote = renderer();
     var installed = false;
     try {
       await local.initialize();
@@ -250,7 +263,8 @@ class _NativeVideoScreenState extends ConsumerState<NativeVideoScreen>
       _remote = remote;
       installed = true;
       _joined = room;
-      final call = NativePeerCall(
+      final createCall = widget.callFactory ?? NativePeerCall.new;
+      final call = createCall(
         _gateway,
         onState: (phase, failure) {
           if (!connectionReported &&
@@ -309,6 +323,25 @@ class _NativeVideoScreenState extends ConsumerState<NativeVideoScreen>
       if (mounted) {
         setState(() {
           _busy = false;
+        });
+      }
+    }
+  }
+
+  void _control(UsageEventActionEnum action, VoidCallback change) {
+    if (_call == null || _denied || !_foreground) return;
+    final finish = startNativeAction(ref, UsageEventScreenEnum.video, action);
+    try {
+      change();
+      finish(UsageEventOutcomeEnum.success);
+    } catch (_) {
+      finish(UsageEventOutcomeEnum.unknown);
+      if (mounted && !_disposed) {
+        setState(() {
+          _error = t(
+            'This control could not be changed. Try again.',
+            'تعذر تغيير هذا الإعداد. حاول مرة أخرى.',
+          );
         });
       }
     }
@@ -493,10 +526,17 @@ class _NativeVideoScreenState extends ConsumerState<NativeVideoScreen>
                             children: [
                               OutlinedButton(
                                 onPressed: () {
-                                  _call?.mute(!_muted);
-                                  setState(() {
-                                    _muted = !_muted;
-                                  });
+                                  _control(
+                                    _muted
+                                        ? UsageEventActionEnum.unmuteMicrophone
+                                        : UsageEventActionEnum.muteMicrophone,
+                                    () {
+                                      _call!.mute(!_muted);
+                                      setState(() {
+                                        _muted = !_muted;
+                                      });
+                                    },
+                                  );
                                 },
                                 child: Text(
                                   _muted
@@ -507,10 +547,17 @@ class _NativeVideoScreenState extends ConsumerState<NativeVideoScreen>
                               if (!_audioOnly)
                                 OutlinedButton(
                                   onPressed: () {
-                                    _call?.pauseCamera(!_cameraPaused);
-                                    setState(() {
-                                      _cameraPaused = !_cameraPaused;
-                                    });
+                                    _control(
+                                      _cameraPaused
+                                          ? UsageEventActionEnum.resumeCamera
+                                          : UsageEventActionEnum.pauseCamera,
+                                      () {
+                                        _call!.pauseCamera(!_cameraPaused);
+                                        setState(() {
+                                          _cameraPaused = !_cameraPaused;
+                                        });
+                                      },
+                                    );
                                   },
                                   child: Text(
                                     _cameraPaused

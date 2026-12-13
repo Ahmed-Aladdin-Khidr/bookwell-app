@@ -40,3 +40,7 @@ The transport tests use synthetic fixtures only. They do not prove native camera
 ## iOS Simulator audio investigation
 
 The first source-bound iOS run4b90945 passed four screen/analytics journeys but aborted in AURemoteIO::Initialize /VoiceProcessingAudioUnit::Initialize /AudioDeviceIOS::InitRecording. Its failed receipt is retained. A simulator-only integration experiment initializes the plugin with bypassVoiceProcessing=true before any renderer/media work and records fixed stage labels. This does not change production settings or prove production echo processing or physical-device audio. Await the experiment's actual result before claiming simulator native audio acceptance.
+
+## Media-control analytics follow-up
+
+The merged shared SDK0.12.1 supplies fixed microphone mute/unmute and camera pause/resume categories; API0.12.1 is deployed. Native controls measure categorical outcomes, sanitize failures and preserve opt-out behavior. Six actual-screen widget journeys now include track control changes/event categories and background stop/one server end; injected renderer/peer factories keep those widget checks separate from native plugin media acceptance. Production defaults remain real native renderers and peers after explicit Join. Fixtures select the exercised Android/iOS platform and EN/AR language. Final received-event and new source-bound emulator evidence remain required; these widget batches are memory-only.
