@@ -15,6 +15,14 @@ String notificationKind(InboxNotificationKindEnum kind, bool ar) =>
         ar ? 'بدأت استشارة' : 'A consultation started',
       InboxNotificationKindEnum.consultationCompleted =>
         ar ? 'اكتملت استشارة' : 'A consultation was completed',
+      InboxNotificationKindEnum.videoRequested =>
+        ar
+            ? 'طلب مريض استشارة فيديو'
+            : 'A patient requested a video consultation',
+      InboxNotificationKindEnum.videoAdmitted =>
+        ar
+            ? 'يمكنك الانضمام إلى استشارة الفيديو'
+            : 'You can join your video consultation',
       InboxNotificationKindEnum.appointmentCancelled =>
         ar ? 'تم إلغاء موعد' : 'An appointment was cancelled',
     };
