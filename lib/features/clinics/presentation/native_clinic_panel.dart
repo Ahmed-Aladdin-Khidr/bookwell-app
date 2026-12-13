@@ -1,3 +1,4 @@
+import '../../calendly/presentation/native_calendly_screen.dart';
 import '../../queue/presentation/native_staff_queue_screen.dart';
 import '../../reception/presentation/native_reception_screen.dart';
 import '../../availability/presentation/native_availability_screen.dart';
@@ -204,6 +205,27 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
                       ),
                       child: Text(
                         text('Live clinic desk', 'مكتب العيادة المباشر'),
+                      ),
+                    ),
+                  if ([
+                    ClinicMembershipRoleEnum.practitioner,
+                    ClinicMembershipRoleEnum.dentist,
+                  ].contains(clinic.role))
+                    OutlinedButton(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          settings: const RouteSettings(name: 'calendly'),
+                          builder: (_) => NativeCalendlyScreen(
+                            uid: widget.uid,
+                            clinicId: clinic.clinicId,
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        text(
+                          'Your Calendly connection',
+                          'ربط حسابك في Calendly',
+                        ),
                       ),
                     ),
                   if (clinic.isOwner)

@@ -46,3 +46,6 @@ app.*.map.json
 
 # Reproducible brand renderer dependencies
 tools/brand/node_modules/
+
+# Local Kotlin compiler cache created by Android debug builds
+/android/.kotlin/

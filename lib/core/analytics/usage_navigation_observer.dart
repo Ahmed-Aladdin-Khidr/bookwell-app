@@ -35,6 +35,10 @@ class UsageNavigationObserver extends NavigatorObserver {
             : rootScreen(),
       'publication' => UsageEventScreenEnum.clinicPublication,
       'team' => UsageEventScreenEnum.staffTeam,
+      'calendly' =>
+        rootScreen() == UsageEventScreenEnum.profile
+            ? UsageEventScreenEnum.clinicianIntegrations
+            : rootScreen(),
       'availability' ||
       'public_availability' ||
       'slot_editor' => UsageEventScreenEnum.clinicAvailability,
