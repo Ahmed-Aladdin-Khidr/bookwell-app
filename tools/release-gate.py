@@ -21,12 +21,13 @@ def api(path,optional=False):
 def main():
     repo=os.environ['GITHUB_REPOSITORY'];sha=os.environ['RELEASE_SHA']
     if repo!='Ahmed-Aladdin-Khidr/bookwell-app' or not re.fullmatch('[a-f0-9]{40}',sha):raise SystemExit('Unexpected release source')
+    current=api(f'repos/{repo}/git/ref/heads/main')['object']['sha']
     checks=api(f'repos/{repo}/commits/{sha}/check-runs?per_page=100')['check_runs']
     match=re.search(r'^version:\s*([0-9]+\.[0-9]+\.[0-9]+)',pathlib.Path('pubspec.yaml').read_text(),re.M)
     if not match:raise SystemExit('Invalid app version')
     version=match[1];tag='app-'+version+'-'+sha[:12]
     existing=api(f'repos/{repo}/releases/tags/{tag}',True)
-    eligible=ready(checks) and (existing is None or existing.get('draft') is True)
+    eligible=sha==current and ready(checks) and (existing is None or existing.get('draft') is True)
     number=1000+int(os.environ['GITHUB_RUN_NUMBER'])
     previous=api(f'repos/{repo}/releases/latest',True)
     if eligible and previous:
@@ -39,6 +40,6 @@ def main():
     values={'ready':str(eligible).lower(),'sha':sha,'tag':tag,'version':version,'versionCode':str(number)}
     with open(os.environ['GITHUB_OUTPUT'],'a') as output:
         for key,value in values.items():output.write(f'{key}={value}\n')
-    print(json.dumps({'eligible':eligible,'commit':sha,'version':version,'alreadyPublished':not eligible and ready(checks)}))
+    print(json.dumps({'eligible':eligible,'commit':sha,'version':version,'alreadyPublished':existing is not None and existing.get('draft') is False,'currentMain':sha==current}))
 
 if __name__=='__main__':main()
