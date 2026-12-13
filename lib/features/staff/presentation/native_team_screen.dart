@@ -110,7 +110,7 @@ class _NativeTeamScreenState extends ConsumerState<NativeTeamScreen> {
       if (!mounted || cancel.isCancelled) return;
       setState(() {
         _link = Uri.https(
-          'booking.aladdinpop.com',
+          'app.bookwell.aladdinpop.com',
           ref.read(appLanguageProvider) == 'ar' ? '/ar/app/' : '/app/',
         ).replace(fragment: 'invite=${result.token}').toString();
         _copied = false;
