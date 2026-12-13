@@ -75,6 +75,12 @@ void main() {
     tester,
   ) async {
     final wire = <({String sender, VideoSignal message})>[];
+    // Simulator-only diagnostic: bypass its failing VoiceProcessing audio unit.
+    // Physical-device audio processing and production defaults remain unproven.
+    if (Platform.isIOS) {
+      await WebRTC.initialize(options: {'bypassVoiceProcessing': true});
+    }
+    debugPrint('native-video-stage: initialize-renderer');
     final renderer = RTCVideoRenderer();
     await renderer.initialize();
     final phases = <String, NativeCallPhase>{};
@@ -118,8 +124,11 @@ void main() {
         ...room(state: 'admitted'),
         'iceServers': [],
       });
+      debugPrint('native-video-stage: start-clinician');
       await clinician.start(clinicianRoom, audioOnly: !hasCamera);
+      debugPrint('native-video-stage: clinician-started');
       await patient.start(patientRoom, audioOnly: true);
+      debugPrint('native-video-stage: patient-started');
       final deadline = DateTime.now().add(const Duration(seconds: 40));
       while (DateTime.now().isBefore(deadline) &&
           ((hasCamera ? !rendered : !remoteAudio) ||

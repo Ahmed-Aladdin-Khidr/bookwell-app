@@ -35,3 +35,8 @@ Four widget checks prove initial auth resolution, request confirmation/cancellat
 - No reliability claim for direct-only restrictive networks; no automatic paid relay fallback.
 
 The transport tests use synthetic fixtures only. They do not prove native camera, microphone or peer media operation.
+
+
+## iOS Simulator audio investigation
+
+The first source-bound iOS run4b90945 passed four screen/analytics journeys but aborted in AURemoteIO::Initialize /VoiceProcessingAudioUnit::Initialize /AudioDeviceIOS::InitRecording. Its failed receipt is retained. A simulator-only integration experiment initializes the plugin with bypassVoiceProcessing=true before any renderer/media work and records fixed stage labels. This does not change production settings or prove production echo processing or physical-device audio. Await the experiment's actual result before claiming simulator native audio acceptance.
