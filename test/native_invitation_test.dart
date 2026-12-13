@@ -14,7 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const token = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
-const link = 'https://booking.aladdinpop.com/app/#invite=$token';
+const link = 'https://app.bookwell.aladdinpop.com/app/#invite=$token';
 
 class InvitationAdapter implements HttpClientAdapter {
   bool failPreview = false, failAccept = false, accepted = false;
@@ -116,7 +116,10 @@ void main() {
       expect(invitationToken(link.replaceFirst('/app/', '/ar/app/')), token);
       for (final bad in [
         link.replaceFirst('https:', 'http:'),
-        link.replaceFirst('booking.aladdinpop.com', 'other.example.invalid'),
+        link.replaceFirst(
+          'app.bookwell.aladdinpop.com',
+          'other.example.invalid',
+        ),
         link.replaceFirst('/app/', '/contact/'),
         link.replaceFirst('#invite=', '?token='),
         '$link&invite=other',
@@ -245,7 +248,7 @@ void main() {
         isEmpty,
       );
       for (final r in adapter.requests) {
-        expect(r.uri.host, 'api.booking.aladdinpop.com');
+        expect(r.uri.host, 'api.bookwell.aladdinpop.com');
         expect(r.queryParameters.containsKey('token'), isFalse);
       }
       await tap(tester, find.widgetWithText(TextButton, 'Dismiss invitation'));

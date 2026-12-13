@@ -65,6 +65,7 @@ void main() {
       expect(account.user.id, 1);
       expect(account.user.name, 'QA');
       expect(adapter.last!.headers['Authorization'], 'Bearer synthetic-token');
+      expect(adapter.last!.uri.origin, 'https://api.bookwell.aladdinpop.com');
       expect(adapter.last!.followRedirects, isFalse);
     },
   );
@@ -89,8 +90,11 @@ void main() {
     }, transport: Dio()..httpClientAdapter = adapter);
     for (final origin in [
       'https://untrusted.invalid/v1',
-      'https://api.booking.aladdinpop.com:8443/v1',
-      'https://user@api.booking.aladdinpop.com/v1',
+      'https://api.booking.aladdinpop.com/v1',
+      'https://bookwell.aladdinpop.com/v1',
+      'https://api.bookwell.aladdinpop.com.evil.invalid/v1',
+      'https://api.bookwell.aladdinpop.com:8443/v1',
+      'https://user@api.bookwell.aladdinpop.com/v1',
     ]) {
       client.dio.options.baseUrl = origin;
       await expectLater(

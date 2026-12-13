@@ -7,7 +7,7 @@ typedef IdTokenReader = Future<String?> Function();
 BookwellSdk createClinicClient(IdTokenReader readToken, {Dio? transport}) {
   final dio = transport ?? Dio();
   dio.options = BaseOptions(
-    baseUrl: BookwellSdk.basePath,
+    baseUrl: 'https://api.bookwell.aladdinpop.com/v1',
     connectTimeout: const Duration(seconds: 10),
     receiveTimeout: const Duration(seconds: 15),
     followRedirects: false,
@@ -17,7 +17,7 @@ BookwellSdk createClinicClient(IdTokenReader readToken, {Dio? transport}) {
       onRequest: (options, handler) async {
         final target = options.uri;
         if (target.scheme != 'https' ||
-            target.host != 'api.booking.aladdinpop.com' ||
+            target.host != 'api.bookwell.aladdinpop.com' ||
             target.userInfo.isNotEmpty ||
             (target.hasPort && target.port != 443) ||
             !target.path.startsWith('/v1/')) {
