@@ -13,6 +13,8 @@ import 'package:bookwell/features/profile/data/account_provider.dart';
 import 'package:bookwell/features/notifications/presentation/native_notifications_screen.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,10 +26,11 @@ import 'native_usage_test.dart' show MemoryUsagePreferences;
 class InboxAdapter extends AppointmentAdapter {
   int reads = 0, inboxStatus = 200, readStatus = 200, contextStatus = 200;
   bool read = false;
+  String kind = 'appointment_booked';
   Completer<void>? holdRead;
   Map<String, dynamic> get notification => {
     'id': 1,
-    'kind': 'appointment_booked',
+    'kind': kind,
     'occurredAt': 1800000000000,
     'readAt': read ? 1800000001000 : null,
     'clinic': {
@@ -143,8 +146,12 @@ void main() {
     );
     final usage = NativeUsage(
       preferences: MemoryUsagePreferences()..enabled = batches != null,
-      platform: UsageEventPlatformEnum.android,
-      language: () => UsageEventLanguageEnum.en,
+      platform: defaultTargetPlatform == TargetPlatform.iOS
+          ? UsageEventPlatformEnum.ios
+          : UsageEventPlatformEnum.android,
+      language: () => language == 'ar'
+          ? UsageEventLanguageEnum.ar
+          : UsageEventLanguageEnum.en,
       device: () => UsageEventDeviceEnum.mobile,
       send: (batch) async {
         batches?.add(batch);
@@ -322,4 +329,60 @@ void main() {
       await close(tester);
     },
   );
+  for (final language in ['en', 'ar']) {
+    for (final kind in ['video_requested', 'video_admitted']) {
+      testWidgets(
+        '$kind uses $language copy with explicit acknowledgement and no automatic media request',
+        (tester) async {
+          tester.view.physicalSize = Size(language == 'ar' ? 320 : 390, 844);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          if (language == 'ar') {
+            tester.platformDispatcher.textScaleFactorTestValue = 1.25;
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+          }
+          final adapter = InboxAdapter()..kind = kind;
+          final batches = <UsageBatch>[];
+          final service = await mount(
+            tester,
+            adapter,
+            language: language,
+            batches: batches,
+          );
+          final label = kind == 'video_requested'
+              ? (language == 'ar'
+                    ? 'طلب مريض استشارة فيديو'
+                    : 'A patient requested a video consultation')
+              : (language == 'ar'
+                    ? 'يمكنك الانضمام إلى استشارة الفيديو'
+                    : 'You can join your video consultation');
+          expect(find.text(label), findsOneWidget);
+          expect(adapter.reads, 0);
+          expect(
+            adapter.requests.where((r) => r.uri.path.contains('/video')),
+            isEmpty,
+          );
+          await tap(tester, language == 'ar' ? 'تحديد كمقروء' : 'Mark as read');
+          expect(adapter.reads, 1);
+          await service.flush();
+          final encoded = jsonEncode(
+            batches.map((batch) => batch.toJson()).toList(),
+          );
+          for (final forbidden in [
+            slotId,
+            'Synthetic',
+            'synthetic-token',
+            kind,
+          ]) {
+            expect(encoded, isNot(contains(forbidden)));
+          }
+          expect(tester.takeException(), isNull);
+          await close(tester);
+        },
+      );
+    }
+  }
 }
