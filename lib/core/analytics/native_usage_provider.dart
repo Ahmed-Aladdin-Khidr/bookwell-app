@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -9,13 +10,39 @@ part 'native_usage_provider.g.dart';
 
 const usageOptOutKey = 'bookwell.analytics.optOut';
 
+const usageConsentKey = 'bookwell.analytics.consent.v1';
+
 class SharedUsagePreferences implements UsagePreferences {
   @override
-  Future<bool> readEnabled() async =>
-      (await SharedPreferences.getInstance()).getBool(usageOptOutKey) != true;
+  Future<bool> readEnabled() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final raw = preferences.getString(usageConsentKey);
+      if (raw == null) return false;
+      final record = jsonDecode(raw);
+      final now = DateTime.now().millisecondsSinceEpoch;
+      return record is Map<String, dynamic> &&
+          record.length == 3 &&
+          record['version'] == 1 &&
+          record['accepted'] == true &&
+          record['at'] is int &&
+          record['at'] <= now &&
+          record['at'] > now - const Duration(days: 180).inMilliseconds;
+    } catch (_) {
+      return false;
+    }
+  }
+
   @override
   Future<bool> writeEnabled(bool enabled) async =>
-      (await SharedPreferences.getInstance()).setBool(usageOptOutKey, !enabled);
+      (await SharedPreferences.getInstance()).setString(
+        usageConsentKey,
+        jsonEncode({
+          'version': 1,
+          'accepted': enabled,
+          'at': DateTime.now().millisecondsSinceEpoch,
+        }),
+      );
 }
 
 @Riverpod(keepAlive: true)
