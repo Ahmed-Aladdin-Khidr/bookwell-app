@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Publish eligibility: both native checks must pass on the exact main commit."""
+"""Publish eligibility: native and security checks must pass on the exact main commit."""
 import json, os, pathlib, re, urllib.request, urllib.error
+
+REQUIRED_CHECKS=('android','ios','secret-scan','code-security')
 
 def ready(checks):
     latest={}
     for check in checks:
-        if check.get('name') in ('android','ios') and check.get('app',{}).get('slug')=='github-actions':
+        if check.get('name') in REQUIRED_CHECKS and check.get('app',{}).get('slug')=='github-actions':
             old=latest.get(check['name'],{})
             if check.get('id',0)>old.get('id',-1):latest[check['name']]=check
-    return all(latest.get(name,{}).get('status')=='completed' and latest[name].get('conclusion')=='success' for name in ('android','ios'))
+    return all(latest.get(name,{}).get('status')=='completed' and latest[name].get('conclusion')=='success' for name in REQUIRED_CHECKS)
 
 def api(path,optional=False):
     request=urllib.request.Request('https://api.github.com/'+path,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'})
