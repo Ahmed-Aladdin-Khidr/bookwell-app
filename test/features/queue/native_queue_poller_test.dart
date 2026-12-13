@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:bookwell/features/queue/data/native_queue_poller.dart';
+import 'package:bookwell/core/polling/native_foreground_poller.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
@@ -16,7 +16,7 @@ void main() {
       final pending = <Completer<int>>[],
           tokens = <CancelToken>[],
           outcomes = <UsageEventOutcomeEnum>[];
-      final poller = NativeQueuePoller<int>(
+      final poller = NativeForegroundPoller<int>(
         foreground: true,
         begin: (_) =>
             (value) => outcomes.add(value),
@@ -61,7 +61,7 @@ void main() {
     'transient failures retain explicitly stale data with backoff; permission failure clears and stops',
     (tester) async {
       var calls = 0;
-      final poller = NativeQueuePoller<int>(
+      final poller = NativeForegroundPoller<int>(
         foreground: true,
         begin: (_) => (_) {},
         load: (_) async {
@@ -75,13 +75,13 @@ void main() {
       await tester.pump();
       expect(poller.value.data, 1);
       await tester.pump(const Duration(seconds: 15));
-      expect(poller.value.failure, QueueFailure.stale);
+      expect(poller.value.failure, PollingFailure.stale);
       expect(poller.value.data, 1);
       await tester.pump(const Duration(seconds: 29));
       expect(calls, 2);
       await tester.pump(const Duration(seconds: 1));
       expect(calls, 3);
-      expect(poller.value.failure, QueueFailure.denied);
+      expect(poller.value.failure, PollingFailure.denied);
       expect(poller.value.data, isNull);
       poller.refresh();
       await tester.pump(const Duration(minutes: 5));
@@ -93,7 +93,7 @@ void main() {
     'missing queue supports deliberate retry but terminal own state stops automatic refresh',
     (tester) async {
       var calls = 0;
-      final poller = NativeQueuePoller<int>(
+      final poller = NativeForegroundPoller<int>(
         foreground: true,
         begin: (_) => (_) {},
         terminal: (data) => data == 2,
@@ -105,7 +105,7 @@ void main() {
       );
       poller.start();
       await tester.pump();
-      expect(poller.value.failure, QueueFailure.unavailable);
+      expect(poller.value.failure, PollingFailure.unavailable);
       await tester.pump(const Duration(minutes: 1));
       expect(calls, 1);
       poller.refresh();
@@ -113,6 +113,41 @@ void main() {
       expect(poller.value.data, 2);
       await tester.pump(const Duration(minutes: 1));
       expect(calls, 2);
+      poller.dispose();
+    },
+  );
+  testWidgets(
+    'inbox policy refreshes every30seconds and bounds failure backoff',
+    (tester) async {
+      var calls = 0;
+      final poller = NativeForegroundPoller<int>(
+        interval: const Duration(seconds: 30),
+        foreground: true,
+        begin: (_) => (_) {},
+        load: (_) async {
+          calls++;
+          if (calls == 2 || calls == 3) throw failure(503);
+          return calls;
+        },
+      );
+      poller.start();
+      await tester.pump();
+      expect(calls, 1);
+      await tester.pump(const Duration(seconds: 29));
+      expect(calls, 1);
+      await tester.pump(const Duration(seconds: 1));
+      expect(calls, 2);
+      expect(poller.value.data, 1);
+      expect(poller.value.failure, PollingFailure.stale);
+      await tester.pump(const Duration(seconds: 59));
+      expect(calls, 2);
+      await tester.pump(const Duration(seconds: 1));
+      expect(calls, 3);
+      await tester.pump(const Duration(seconds: 119));
+      expect(calls, 3);
+      await tester.pump(const Duration(seconds: 1));
+      expect(calls, 4);
+      expect(poller.value.data, 4);
       poller.dispose();
     },
   );

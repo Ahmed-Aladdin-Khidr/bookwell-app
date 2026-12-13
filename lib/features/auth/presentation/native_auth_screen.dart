@@ -1,3 +1,4 @@
+import '../../notifications/presentation/native_notification_action.dart';
 import '../../../core/analytics/usage_preferences_sheet.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import '../../../core/analytics/native_usage_provider.dart';
@@ -154,6 +155,7 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
         appBar: AppBar(
           title: const BookwellBrand(),
           actions: [
+            const NativeNotificationAction(),
             UsageLanguageAction(enabled: !_busy),
             const UsagePrivacyAction(),
           ],

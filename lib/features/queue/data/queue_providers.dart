@@ -5,7 +5,7 @@ import '../../../core/analytics/native_usage_provider.dart';
 import '../../../core/network/api_providers.dart';
 import '../../../core/network/clinic_client.dart';
 import '../../profile/data/account_provider.dart';
-import 'native_queue_poller.dart';
+import '../../../core/polling/native_foreground_poller.dart';
 part 'queue_providers.g.dart';
 
 @riverpod
@@ -29,9 +29,9 @@ void Function(UsageEventOutcomeEnum) _begin(Ref ref, bool refresh) =>
     (_) {};
 
 @riverpod
-NativeQueuePoller<ClinicQueue> publicLiveQueue(Ref ref, String slug) {
+NativeForegroundPoller<ClinicQueue> publicLiveQueue(Ref ref, String slug) {
   final api = ref.watch(publicQueueApiProvider);
-  final poller = NativeQueuePoller<ClinicQueue>(
+  final poller = NativeForegroundPoller<ClinicQueue>(
     begin: (refresh) => _begin(ref, refresh),
     load: (cancel) => loadNative(ref, UsageEventScreenEnum.queue, () async {
       final result = (await api.getPublicClinicQueue(
@@ -48,14 +48,14 @@ NativeQueuePoller<ClinicQueue> publicLiveQueue(Ref ref, String slug) {
 }
 
 @riverpod
-NativeQueuePoller<MyAppointmentQueue> patientLiveQueue(
+NativeForegroundPoller<MyAppointmentQueue> patientLiveQueue(
   Ref ref,
   String uid,
   String appointmentId,
 ) {
   final api = ref.watch(clinicApiProvider(uid)).getQueueApi(),
       account = ref.watch(accountProvider(uid).future);
-  final poller = NativeQueuePoller<MyAppointmentQueue>(
+  final poller = NativeForegroundPoller<MyAppointmentQueue>(
     begin: (refresh) => _begin(ref, refresh),
     terminal: (data) => [
       MyAppointmentQueueStatusEnum.completed,
@@ -92,7 +92,7 @@ class StaffQueueWindow {
 }
 
 @riverpod
-NativeQueuePoller<StaffQueueWindow> staffLiveQueue(
+NativeForegroundPoller<StaffQueueWindow> staffLiveQueue(
   Ref ref,
   String uid,
   int clinicId,
@@ -101,7 +101,7 @@ NativeQueuePoller<StaffQueueWindow> staffLiveQueue(
 ) {
   final api = ref.watch(clinicApiProvider(uid)).getQueueApi(),
       account = ref.watch(accountProvider(uid).future);
-  final poller = NativeQueuePoller<StaffQueueWindow>(
+  final poller = NativeForegroundPoller<StaffQueueWindow>(
     begin: (refresh) => _begin(ref, refresh),
     load: (cancel) => loadNative(ref, UsageEventScreenEnum.queue, () async {
       await account;

@@ -481,7 +481,16 @@ void main() {
   ) async {
     final adapter = AvailabilityAdapter();
     await mount(tester, adapter, role: 'patient', owner: false, editor: false);
-    expect(adapter.requests, isEmpty);
+    // A signed-in patient may bootstrap their own account and inbox, never
+    // private clinic availability. Keep unexpected endpoints visible here.
+    expect(
+      adapter.requests.where(
+        (request) =>
+            !request.uri.path.endsWith('/me/notifications') &&
+            !request.uri.path.endsWith('/session'),
+      ),
+      isEmpty,
+    );
     expect(find.byType(TextFormField), findsNothing);
   });
   testWidgets('identity change removes unsaved publication details', (

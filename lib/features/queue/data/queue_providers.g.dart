@@ -56,11 +56,11 @@ final publicLiveQueueProvider = PublicLiveQueueFamily._();
 final class PublicLiveQueueProvider
     extends
         $FunctionalProvider<
-          NativeQueuePoller<ClinicQueue>,
-          NativeQueuePoller<ClinicQueue>,
-          NativeQueuePoller<ClinicQueue>
+          NativeForegroundPoller<ClinicQueue>,
+          NativeForegroundPoller<ClinicQueue>,
+          NativeForegroundPoller<ClinicQueue>
         >
-    with $Provider<NativeQueuePoller<ClinicQueue>> {
+    with $Provider<NativeForegroundPoller<ClinicQueue>> {
   PublicLiveQueueProvider._({
     required PublicLiveQueueFamily super.from,
     required String super.argument,
@@ -84,21 +84,21 @@ final class PublicLiveQueueProvider
 
   @$internal
   @override
-  $ProviderElement<NativeQueuePoller<ClinicQueue>> $createElement(
+  $ProviderElement<NativeForegroundPoller<ClinicQueue>> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  NativeQueuePoller<ClinicQueue> create(Ref ref) {
+  NativeForegroundPoller<ClinicQueue> create(Ref ref) {
     final argument = this.argument as String;
     return publicLiveQueue(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(NativeQueuePoller<ClinicQueue> value) {
+  Override overrideWithValue(NativeForegroundPoller<ClinicQueue> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<NativeQueuePoller<ClinicQueue>>(
+      providerOverride: $SyncValueProvider<NativeForegroundPoller<ClinicQueue>>(
         value,
       ),
     );
@@ -115,10 +115,11 @@ final class PublicLiveQueueProvider
   }
 }
 
-String _$publicLiveQueueHash() => r'e907fbbbaaf4000739ffb5d12a66b22443849150';
+String _$publicLiveQueueHash() => r'c42bd63af693a199961122d150f1aa29a7712a85';
 
 final class PublicLiveQueueFamily extends $Family
-    with $FunctionalFamilyOverride<NativeQueuePoller<ClinicQueue>, String> {
+    with
+        $FunctionalFamilyOverride<NativeForegroundPoller<ClinicQueue>, String> {
   PublicLiveQueueFamily._()
     : super(
         retry: null,
@@ -141,11 +142,11 @@ final patientLiveQueueProvider = PatientLiveQueueFamily._();
 final class PatientLiveQueueProvider
     extends
         $FunctionalProvider<
-          NativeQueuePoller<MyAppointmentQueue>,
-          NativeQueuePoller<MyAppointmentQueue>,
-          NativeQueuePoller<MyAppointmentQueue>
+          NativeForegroundPoller<MyAppointmentQueue>,
+          NativeForegroundPoller<MyAppointmentQueue>,
+          NativeForegroundPoller<MyAppointmentQueue>
         >
-    with $Provider<NativeQueuePoller<MyAppointmentQueue>> {
+    with $Provider<NativeForegroundPoller<MyAppointmentQueue>> {
   PatientLiveQueueProvider._({
     required PatientLiveQueueFamily super.from,
     required (String, String) super.argument,
@@ -169,22 +170,22 @@ final class PatientLiveQueueProvider
 
   @$internal
   @override
-  $ProviderElement<NativeQueuePoller<MyAppointmentQueue>> $createElement(
+  $ProviderElement<NativeForegroundPoller<MyAppointmentQueue>> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  NativeQueuePoller<MyAppointmentQueue> create(Ref ref) {
+  NativeForegroundPoller<MyAppointmentQueue> create(Ref ref) {
     final argument = this.argument as (String, String);
     return patientLiveQueue(ref, argument.$1, argument.$2);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(NativeQueuePoller<MyAppointmentQueue> value) {
+  Override overrideWithValue(NativeForegroundPoller<MyAppointmentQueue> value) {
     return $ProviderOverride(
       origin: this,
       providerOverride:
-          $SyncValueProvider<NativeQueuePoller<MyAppointmentQueue>>(value),
+          $SyncValueProvider<NativeForegroundPoller<MyAppointmentQueue>>(value),
     );
   }
 
@@ -199,12 +200,12 @@ final class PatientLiveQueueProvider
   }
 }
 
-String _$patientLiveQueueHash() => r'25fb07285c2e3f87d701eb435365572022d8a900';
+String _$patientLiveQueueHash() => r'1dc185d76154afa3819e7c9f8df3f37a56191fcf';
 
 final class PatientLiveQueueFamily extends $Family
     with
         $FunctionalFamilyOverride<
-          NativeQueuePoller<MyAppointmentQueue>,
+          NativeForegroundPoller<MyAppointmentQueue>,
           (String, String)
         > {
   PatientLiveQueueFamily._()
@@ -229,11 +230,11 @@ final staffLiveQueueProvider = StaffLiveQueueFamily._();
 final class StaffLiveQueueProvider
     extends
         $FunctionalProvider<
-          NativeQueuePoller<StaffQueueWindow>,
-          NativeQueuePoller<StaffQueueWindow>,
-          NativeQueuePoller<StaffQueueWindow>
+          NativeForegroundPoller<StaffQueueWindow>,
+          NativeForegroundPoller<StaffQueueWindow>,
+          NativeForegroundPoller<StaffQueueWindow>
         >
-    with $Provider<NativeQueuePoller<StaffQueueWindow>> {
+    with $Provider<NativeForegroundPoller<StaffQueueWindow>> {
   StaffLiveQueueProvider._({
     required StaffLiveQueueFamily super.from,
     required (String, int, String, int) super.argument,
@@ -257,12 +258,12 @@ final class StaffLiveQueueProvider
 
   @$internal
   @override
-  $ProviderElement<NativeQueuePoller<StaffQueueWindow>> $createElement(
+  $ProviderElement<NativeForegroundPoller<StaffQueueWindow>> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  NativeQueuePoller<StaffQueueWindow> create(Ref ref) {
+  NativeForegroundPoller<StaffQueueWindow> create(Ref ref) {
     final argument = this.argument as (String, int, String, int);
     return staffLiveQueue(
       ref,
@@ -274,12 +275,11 @@ final class StaffLiveQueueProvider
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(NativeQueuePoller<StaffQueueWindow> value) {
+  Override overrideWithValue(NativeForegroundPoller<StaffQueueWindow> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<NativeQueuePoller<StaffQueueWindow>>(
-        value,
-      ),
+      providerOverride:
+          $SyncValueProvider<NativeForegroundPoller<StaffQueueWindow>>(value),
     );
   }
 
@@ -294,12 +294,12 @@ final class StaffLiveQueueProvider
   }
 }
 
-String _$staffLiveQueueHash() => r'61672ca4e6d577e691fc56922f39a855c4cca364';
+String _$staffLiveQueueHash() => r'a9a5924862ba473d4f1f217e43d43eb5d3413cbc';
 
 final class StaffLiveQueueFamily extends $Family
     with
         $FunctionalFamilyOverride<
-          NativeQueuePoller<StaffQueueWindow>,
+          NativeForegroundPoller<StaffQueueWindow>,
           (String, int, String, int)
         > {
   StaffLiveQueueFamily._()

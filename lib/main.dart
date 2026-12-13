@@ -3,6 +3,7 @@ import 'core/branding/bookwell_brand.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/i18n/app_language.dart';
 import 'features/auth/presentation/native_auth_screen.dart';
+import 'features/notifications/presentation/native_notifications_screen.dart';
 import 'email_identity.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
@@ -38,6 +39,16 @@ class BookwellApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: bookwellTheme(),
       home: const NativeAuthScreen(),
+      onGenerateRoute: (settings) {
+        if (settings.name != 'notifications' || settings.arguments is! String) {
+          return null;
+        }
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) =>
+              NativeNotificationsScreen(uid: settings.arguments! as String),
+        );
+      },
       navigatorObservers: [observer],
     ),
   );

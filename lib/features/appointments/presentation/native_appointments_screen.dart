@@ -1,3 +1,4 @@
+import '../../notifications/presentation/native_notification_action.dart';
 import '../../queue/presentation/native_queue_screen.dart';
 import '../data/action_outcome.dart';
 import '../data/clinic_arrival.dart';
@@ -34,7 +35,11 @@ class NativeAppointmentsScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const BookwellBrand(),
-          actions: const [UsageLanguageAction(), UsagePrivacyAction()],
+          actions: const [
+            NativeNotificationAction(),
+            UsageLanguageAction(),
+            UsagePrivacyAction(),
+          ],
         ),
         body: SafeArea(
           child: Center(

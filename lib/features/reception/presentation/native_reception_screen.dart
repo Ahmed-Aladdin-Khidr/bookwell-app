@@ -1,3 +1,4 @@
+import '../../notifications/presentation/native_notification_action.dart';
 import '../../appointments/data/action_outcome.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
@@ -69,7 +70,11 @@ class _NativeReceptionScreenState extends ConsumerState<NativeReceptionScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: const BookwellBrand(),
-          actions: const [UsageLanguageAction(), UsagePrivacyAction()],
+          actions: const [
+            NativeNotificationAction(),
+            UsageLanguageAction(),
+            UsagePrivacyAction(),
+          ],
         ),
         body: SafeArea(
           child: Center(

@@ -25,6 +25,10 @@ class UsageNavigationObserver extends NavigatorObserver {
         rootScreen() == UsageEventScreenEnum.profile
             ? UsageEventScreenEnum.queue
             : rootScreen(),
+      'notifications' || 'notification_context' =>
+        rootScreen() == UsageEventScreenEnum.profile
+            ? UsageEventScreenEnum.notifications
+            : rootScreen(),
       'publication' => UsageEventScreenEnum.clinicPublication,
       'team' => UsageEventScreenEnum.staffTeam,
       'availability' ||
