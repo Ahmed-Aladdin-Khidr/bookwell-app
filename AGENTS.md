@@ -1,6 +1,6 @@
 # Bookwell mobile app
 
-Personal clean-room Flutter Android/iOS client. WordPress marketing remains in Ahmed-Aladdin-Khidr/bookwell; the separate API is Ahmed-Aladdin-Khidr/bookwell-api at api.booking.aladdinpop.com. Keep each feature in a separate PR. Most visitors are mobile/LinkedIn users: preserve Bookwell branding, simple flows, EN/AR and RTL, touch targets and enlarged-text behavior.
+Personal clean-room Flutter Android/iOS client. The original fictional studio WordPress project remains in Ahmed-Aladdin-Khidr/bookwell at booking.aladdinpop.com. Separate Bookwell marketing is planned at bookwell.aladdinpop.com; the web app uses app.bookwell.aladdinpop.com and the separate API is Ahmed-Aladdin-Khidr/bookwell-api at api.bookwell.aladdinpop.com. Keep each feature in a separate PR. Most visitors are mobile/LinkedIn users: preserve Bookwell branding, simple flows, EN/AR and RTL, touch targets and enlarged-text behavior.
 
 Never commit signing keys, passwords, service-account credentials or build artifacts. Firebase client identifiers are public; verify tokens and clinic membership on the separate API server. No patient data/tokens in URLs, analytics, logs or offline caches. Google sign-in uses the native SDK; no Google OAuth inside WebView.
 

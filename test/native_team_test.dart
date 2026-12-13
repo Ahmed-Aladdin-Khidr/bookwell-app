@@ -238,7 +238,9 @@ void main() {
       expect(adapter.invites[0].keys.toSet(), {'email', 'role', 'requestId'});
       expect(adapter.invites[0]['role'], 'practitioner');
       expect(
-        find.text('https://booking.aladdinpop.com/app/#invite=${'a' * 43}'),
+        find.text(
+          'https://app.bookwell.aladdinpop.com/app/#invite=${'a' * 43}',
+        ),
         findsOneWidget,
       );
       for (final request in adapter.requests) {

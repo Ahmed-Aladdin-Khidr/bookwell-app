@@ -24,7 +24,7 @@ String? invitationToken(String link) {
   final uri = Uri.tryParse(link.trim());
   if (uri == null ||
       uri.scheme != 'https' ||
-      uri.host != 'booking.aladdinpop.com' ||
+      uri.host != 'app.bookwell.aladdinpop.com' ||
       uri.port != 443 ||
       uri.userInfo.isNotEmpty ||
       uri.query.isNotEmpty ||

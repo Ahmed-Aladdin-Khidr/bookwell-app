@@ -1,6 +1,6 @@
 /// Shared navigation and identity boundaries for the native applications.
 class AppPolicy {
-  static const host = 'booking.aladdinpop.com';
+  static const host = 'app.bookwell.aladdinpop.com';
   static const projectId = 'bookwell-77703';
   static bool isOwn(Uri uri) =>
       uri.scheme == 'https' &&

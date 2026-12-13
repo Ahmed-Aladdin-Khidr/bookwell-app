@@ -282,7 +282,7 @@ void main() {
         adapter.requests.every(
           (r) =>
               r.headers['Authorization'] == 'Bearer synthetic-token' &&
-              r.uri.host == 'api.booking.aladdinpop.com' &&
+              r.uri.host == 'api.bookwell.aladdinpop.com' &&
               !r.followRedirects,
         ),
         isTrue,
