@@ -1,3 +1,4 @@
+import '../../video/presentation/native_video_screen.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,6 +116,30 @@ class NativeNotificationContextScreen extends ConsumerWidget {
                     ),
                     child: Text(
                       t('View clinic queue', 'عرض قائمة انتظار العيادة'),
+                    ),
+                  ),
+                if (a.kind == PatientAppointmentKindEnum.video &&
+                    [
+                      PatientAppointmentStatusEnum.scheduled,
+                      PatientAppointmentStatusEnum.inConsultation,
+                    ].contains(a.status) &&
+                    (data?.staff == null ||
+                        (data?.clinic != null &&
+                            data?.staff?.canManageConsultation == true)))
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.video_call_outlined),
+                    label: Text(t('Open consultation', 'افتح الاستشارة')),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        settings: const RouteSettings(name: 'video'),
+                        builder: (_) => NativeVideoScreen(
+                          uid: uid,
+                          appointmentId: a.id,
+                          clinicId: data?.staff == null
+                              ? null
+                              : data?.clinic?.clinicId,
+                        ),
+                      ),
                     ),
                   ),
                 if (data?.clinic != null)

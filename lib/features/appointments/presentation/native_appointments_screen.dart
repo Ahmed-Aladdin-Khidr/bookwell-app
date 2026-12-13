@@ -1,3 +1,4 @@
+import '../../video/presentation/native_video_screen.dart';
 import '../../notifications/presentation/native_notification_action.dart';
 import '../../queue/presentation/native_queue_screen.dart';
 import '../data/action_outcome.dart';
@@ -412,6 +413,29 @@ class _NativeAppointmentListState extends ConsumerState<NativeAppointmentList> {
                     child: Text(
                       t('View clinic queue', 'عرض قائمة انتظار العيادة'),
                     ),
+                  ),
+                if (item.kind == PatientAppointmentKindEnum.video &&
+                    [
+                      PatientAppointmentStatusEnum.scheduled,
+                      PatientAppointmentStatusEnum.inConsultation,
+                    ].contains(item.status))
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.video_call_outlined),
+                    label: Text(t('Open consultation', 'افتح الاستشارة')),
+                    onPressed: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          settings: const RouteSettings(name: 'video'),
+                          builder: (_) => NativeVideoScreen(
+                            uid: widget.uid,
+                            appointmentId: item.id,
+                          ),
+                        ),
+                      );
+                      if (mounted) {
+                        ref.invalidate(myAppointmentsProvider(widget.uid));
+                      }
+                    },
                   ),
                 NativeSlotCard(
                   slot: PublicSlot(

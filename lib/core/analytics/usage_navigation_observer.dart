@@ -25,6 +25,10 @@ class UsageNavigationObserver extends NavigatorObserver {
         rootScreen() == UsageEventScreenEnum.profile
             ? UsageEventScreenEnum.queue
             : rootScreen(),
+      'video' =>
+        rootScreen() == UsageEventScreenEnum.profile
+            ? UsageEventScreenEnum.video
+            : rootScreen(),
       'notifications' || 'notification_context' =>
         rootScreen() == UsageEventScreenEnum.profile
             ? UsageEventScreenEnum.notifications

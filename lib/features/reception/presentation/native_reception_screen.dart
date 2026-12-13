@@ -1,3 +1,4 @@
+import '../../video/presentation/native_video_screen.dart';
 import '../../notifications/presentation/native_notification_action.dart';
 import '../../appointments/data/action_outcome.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
@@ -514,6 +515,35 @@ class _NativeReceptionListState extends ConsumerState<NativeReceptionList> {
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         Text(appointmentStatus(row.appointment.status, ar)),
+                        if (row.appointment.kind ==
+                                PatientAppointmentKindEnum.video &&
+                            row.canManageConsultation == true &&
+                            [
+                              PatientAppointmentStatusEnum.scheduled,
+                              PatientAppointmentStatusEnum.inConsultation,
+                            ].contains(row.appointment.status))
+                          OutlinedButton.icon(
+                            icon: const Icon(Icons.video_call_outlined),
+                            label: Text(
+                              t('Open consultation', 'افتح الاستشارة'),
+                            ),
+                            onPressed: _busy
+                                ? null
+                                : () async {
+                                    await Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        settings: const RouteSettings(
+                                          name: 'video',
+                                        ),
+                                        builder: (_) => NativeVideoScreen(
+                                          uid: widget.uid,
+                                          appointmentId: row.appointment.id,
+                                          clinicId: widget.clinic.clinicId,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                          ),
                         NativeSlotCard(
                           slot: PublicSlot(
                             id: row.appointment.slotId,
