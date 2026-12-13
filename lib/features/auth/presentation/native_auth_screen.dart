@@ -1,3 +1,4 @@
+import '../../push/data/push_providers.dart';
 import '../../guide/presentation/native_workspace_guide.dart';
 import '../../notifications/presentation/native_notification_action.dart';
 import '../../../core/analytics/usage_preferences_sheet.dart';
@@ -149,6 +150,17 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
   Widget build(BuildContext context) {
     final language = ref.watch(appLanguageProvider),
         identity = ref.watch(authIdentityProvider);
+    final pushIdentity = identity.asData?.value;
+    if (pushIdentity?.verified == true) {
+      ref.listen(nativePushLifecycleProvider(pushIdentity!.uid), (_, next) {
+        if (next.asData != null && mounted) {
+          // Ignore all supplied notification destinations; open the current inbox.
+          Navigator.of(
+            context,
+          ).pushNamed('notifications', arguments: pushIdentity.uid);
+        }
+      });
+    }
     final isArabic = language == 'ar';
     return NativeGuideHost(
       uid: identity.asData?.value?.verified == true
@@ -342,7 +354,22 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
       ],
       const SizedBox(height: 16),
       TextButton(
-        onPressed: _busy ? null : () => _run((gateway) => gateway.signOut()),
+        onPressed: _busy
+            ? null
+            : () => _run((gateway) async {
+                final uid = ref.read(authIdentityProvider).asData?.value?.uid;
+                if (uid != null) {
+                  try {
+                    await ref
+                        .read(nativePushControllerProvider)
+                        .disable(uid, ref.read(nativePushBackendProvider(uid)))
+                        .timeout(const Duration(seconds: 5));
+                  } catch (_) {
+                    /* Sign-out must still clear private account access. */
+                  }
+                }
+                await gateway.signOut();
+              }),
         child: Text(text('Sign out', 'تسجيل الخروج')),
       ),
     ],
