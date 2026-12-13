@@ -70,8 +70,9 @@ void main() {
       final token = await messaging.getToken().timeout(
         const Duration(seconds: 60),
       );
-      if (token == null || token.length < 80)
+      if (token == null || token.length < 80) {
         throw StateError('registration_token_unavailable');
+      }
       issued = true;
       if (await post('/registration', {
             'token': token,
@@ -81,8 +82,9 @@ void main() {
         throw StateError('provider_bridge_failed');
       }
       expect(await delivered.future.timeout(const Duration(seconds: 60)), true);
-      if (FirebaseAuth.instance.currentUser != null)
+      if (FirebaseAuth.instance.currentUser != null) {
         throw StateError('provider_probe_created_user');
+      }
       // Revoke the exact capability before reporting completion to the bridge.
       // ignore: deprecated_member_use
       await messaging.deleteToken();
