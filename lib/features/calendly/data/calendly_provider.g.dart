@@ -73,7 +73,7 @@ final class ClinicianCalendlyProvider
   }
 }
 
-String _$clinicianCalendlyHash() => r'4d5cd0fcc5c795b202fd4e0501e0b72f0250038a';
+String _$clinicianCalendlyHash() => r'35e4e88b9dea13385d1aa66435d2583f073c8b96';
 
 /// Contract-driven state scoped to verified Firebase identity and clinic.
 /// Provider consent stays in the ordinary external browser, never a WebView.
