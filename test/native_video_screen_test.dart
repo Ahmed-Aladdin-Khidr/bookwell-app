@@ -377,7 +377,15 @@ void main() {
     await tap(tester, 'Join with audio');
     await tap(tester, 'Confirm');
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    await tester.pumpAndSettle();
+    // Live integration bindings cannot settle frames while paused. Observe the
+    // asynchronous cleanup directly, then resume before the next frame pump.
+    await tester.runAsync(() async {
+      final deadline = DateTime.now().add(const Duration(seconds: 2));
+      while (DateTime.now().isBefore(deadline) &&
+          (gateway.ends != 1 || !renderers.every((r) => r.disposals == 1))) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    });
     expect(call.stops, 1);
     expect(call.mediaStream.track.stops, 1);
     expect(gateway.ends, 1);
