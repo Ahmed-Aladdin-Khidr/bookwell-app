@@ -95,6 +95,8 @@ jobs:
           assert original==download,'Published metadata changed'
           assert hashlib.sha256(pathlib.Path('verified-download/bookwell-android.apk').read_bytes()).hexdigest()==original['android']['sha256'],'Uploaded APK hash mismatch'
           PY
+          # Main may advance during the signed build/upload. Leave a draft rather than replace latest.
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$RELEASE_SHA"
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
       - name: Remove temporary signing material
         if: always()
