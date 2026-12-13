@@ -42,5 +42,10 @@ jobs:
           test -z "$(git ls-files --others --exclude-standard -- lib)"
           flutter analyze
           flutter test
+      - name: Refresh pinned CocoaPods metadata
+        working-directory: ios
+        env:
+          COCOAPODS_CDN_MAX_CONCURRENCY: '1'
+        run: pod install --repo-update
       - name: Build simulator app without paid signing
         run: flutter build ios --simulator --debug
