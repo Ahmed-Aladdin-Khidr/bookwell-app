@@ -1,3 +1,4 @@
+import '../../guide/presentation/native_workspace_guide.dart';
 import '../../notifications/presentation/native_notification_action.dart';
 import '../../../core/analytics/usage_preferences_sheet.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
@@ -149,113 +150,124 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
     final language = ref.watch(appLanguageProvider),
         identity = ref.watch(authIdentityProvider);
     final isArabic = language == 'ar';
-    return Directionality(
-      textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const BookwellBrand(),
-          actions: [
-            const NativeNotificationAction(),
-            UsageLanguageAction(enabled: !_busy),
-            const UsagePrivacyAction(),
-          ],
-        ),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    OutlinedButton.icon(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          settings: const RouteSettings(name: 'directory'),
-                          builder: (_) => const NativeDirectoryScreen(),
-                        ),
-                      ),
-                      icon: const Icon(Icons.search),
-                      label: Text(text('Browse clinics', 'تصفح العيادات')),
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      text(
-                        'Your next step, made clear.',
-                        'خطوتك التالية واضحة.',
-                      ),
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      text(
-                        'Sign in to manage your clinic or keep track of your appointments.',
-                        'سجّل الدخول لإدارة عيادتك أو متابعة مواعيدك.',
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: identity.when(
-                          loading: () => Semantics(
-                            label: text(
-                              'Loading sign-in',
-                              'جارٍ تحميل تسجيل الدخول',
-                            ),
-                            child: const Center(
-                              child: CircularProgressIndicator(),
+    return NativeGuideHost(
+      uid: identity.asData?.value?.verified == true
+          ? identity.asData!.value!.uid
+          : null,
+      child: Directionality(
+        textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const BookwellBrand(),
+            actions: [
+              const NativeGuideTarget(
+                target: 'notifications',
+                child: NativeNotificationAction(),
+              ),
+              UsageLanguageAction(enabled: !_busy),
+              const UsagePrivacyAction(),
+            ],
+          ),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      NativeGuideTarget(
+                        target: 'clinics',
+                        child: OutlinedButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              settings: const RouteSettings(name: 'directory'),
+                              builder: (_) => const NativeDirectoryScreen(),
                             ),
                           ),
-                          error: (error, stack) => Column(
-                            children: [
-                              Text(
-                                text(
-                                  'We couldn’t load sign-in. Check your connection.',
-                                  'تعذّر تحميل تسجيل الدخول. تحقق من اتصالك.',
+                          icon: const Icon(Icons.search),
+                          label: Text(text('Browse clinics', 'تصفح العيادات')),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        text(
+                          'Your next step, made clear.',
+                          'خطوتك التالية واضحة.',
+                        ),
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        text(
+                          'Sign in to manage your clinic or keep track of your appointments.',
+                          'سجّل الدخول لإدارة عيادتك أو متابعة مواعيدك.',
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: identity.when(
+                            loading: () => Semantics(
+                              label: text(
+                                'Loading sign-in',
+                                'جارٍ تحميل تسجيل الدخول',
+                              ),
+                              child: const Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                            ),
+                            error: (error, stack) => Column(
+                              children: [
+                                Text(
+                                  text(
+                                    'We couldn’t load sign-in. Check your connection.',
+                                    'تعذّر تحميل تسجيل الدخول. تحقق من اتصالك.',
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                FilledButton(
+                                  onPressed: () =>
+                                      ref.invalidate(authGatewayProvider),
+                                  child: Text(text('Try again', 'حاول مجددًا')),
+                                ),
+                              ],
+                            ),
+                            data: (user) => user == null
+                                ? _formContent(context)
+                                : _accountContent(user),
+                          ),
+                        ),
+                      ),
+                      if (_message != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 20),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: _error
+                                    ? const Color(0xfffff0ec)
+                                    : const Color(0xffe4f2ed),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                _message!,
+                                style: TextStyle(
+                                  color: _error
+                                      ? const Color(0xff8a3026)
+                                      : const Color(0xff214348),
                                 ),
                               ),
-                              const SizedBox(height: 16),
-                              FilledButton(
-                                onPressed: () =>
-                                    ref.invalidate(authGatewayProvider),
-                                child: Text(text('Try again', 'حاول مجددًا')),
-                              ),
-                            ],
-                          ),
-                          data: (user) => user == null
-                              ? _formContent(context)
-                              : _accountContent(user),
-                        ),
-                      ),
-                    ),
-                    if (_message != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 20),
-                        child: Semantics(
-                          liveRegion: true,
-                          child: Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: _error
-                                  ? const Color(0xfffff0ec)
-                                  : const Color(0xffe4f2ed),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              _message!,
-                              style: TextStyle(
-                                color: _error
-                                    ? const Color(0xff8a3026)
-                                    : const Color(0xff214348),
-                              ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

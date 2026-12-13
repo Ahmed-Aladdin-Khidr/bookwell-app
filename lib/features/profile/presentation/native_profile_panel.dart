@@ -1,3 +1,4 @@
+import '../../guide/presentation/native_workspace_guide.dart';
 import '../../appointments/presentation/native_appointments_screen.dart';
 import '../../../core/analytics/native_usage_actions.dart';
 import '../../invitations/presentation/native_invitation_panel.dart';
@@ -45,15 +46,19 @@ class NativeProfilePanel extends ConsumerWidget {
           data: (account) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              OutlinedButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    settings: const RouteSettings(name: 'appointments'),
-                    builder: (_) => const NativeAppointmentsScreen(),
+              const NativeGuideReplay(),
+              NativeGuideTarget(
+                target: 'appointments',
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      settings: const RouteSettings(name: 'appointments'),
+                      builder: (_) => const NativeAppointmentsScreen(),
+                    ),
                   ),
+                  icon: const Icon(Icons.event_available_outlined),
+                  label: Text(ar ? 'مواعيدك' : 'Your appointments'),
                 ),
-                icon: const Icon(Icons.event_available_outlined),
-                label: Text(ar ? 'مواعيدك' : 'Your appointments'),
               ),
               NativeInvitationPanel(key: ValueKey('invitation:$uid'), uid: uid),
               NativeClinicPanel(
@@ -62,10 +67,13 @@ class NativeProfilePanel extends ConsumerWidget {
                 accountId: account.user.id,
                 clinics: account.clinics,
               ),
-              NativeProfileForm(
-                key: ValueKey('$uid:${account.user.id}'),
-                uid: uid,
-                profile: account.user,
+              NativeGuideTarget(
+                target: 'account',
+                child: NativeProfileForm(
+                  key: ValueKey('$uid:${account.user.id}'),
+                  uid: uid,
+                  profile: account.user,
+                ),
               ),
             ],
           ),
