@@ -6,8 +6,9 @@ import '../../../core/branding/bookwell_brand.dart';
 import '../../../core/i18n/app_language.dart';
 import '../../auth/data/auth_providers.dart';
 import '../../availability/data/clinic_time.dart';
-import '../data/native_queue_poller.dart';
+import '../../../core/polling/native_foreground_poller.dart';
 import '../data/queue_providers.dart';
+import '../../notifications/presentation/native_notification_action.dart';
 
 class NativePublicQueueScreen extends ConsumerWidget {
   const NativePublicQueueScreen({required this.clinic, super.key});
@@ -58,6 +59,7 @@ class NativePatientQueueScreen extends ConsumerWidget {
     final poller = ref.watch(patientLiveQueueProvider(uid, appointment.id));
     return QueueScaffold(
       ar: ar,
+      actions: const [NativeNotificationAction()],
       child: ValueListenableBuilder(
         valueListenable: poller,
         builder: (context, state, _) => QueueContents(
@@ -75,16 +77,26 @@ class NativePatientQueueScreen extends ConsumerWidget {
 }
 
 class QueueScaffold extends StatelessWidget {
-  const QueueScaffold({required this.ar, required this.child, super.key});
+  const QueueScaffold({
+    required this.ar,
+    required this.child,
+    this.actions = const [],
+    super.key,
+  });
   final bool ar;
   final Widget child;
+  final List<Widget> actions;
   @override
   Widget build(BuildContext context) => Directionality(
     textDirection: ar ? TextDirection.rtl : TextDirection.ltr,
     child: Scaffold(
       appBar: AppBar(
         title: const BookwellBrand(),
-        actions: const [UsageLanguageAction(), UsagePrivacyAction()],
+        actions: [
+          ...actions,
+          const UsageLanguageAction(),
+          const UsagePrivacyAction(),
+        ],
       ),
       body: SafeArea(
         child: Center(
@@ -116,7 +128,7 @@ class QueueContents extends StatelessWidget {
   final String zone;
   final ClinicQueue? queue;
   final MyAppointmentQueue? mine;
-  final QueueFailure? failure;
+  final PollingFailure? failure;
   final VoidCallback refresh;
   @override
   Widget build(BuildContext context) {
@@ -164,19 +176,19 @@ class QueueContents extends StatelessWidget {
       };
     }
     final error = switch (failure) {
-      QueueFailure.stale => t(
+      PollingFailure.stale => t(
         'Updates are temporarily unavailable. The last confirmed queue is shown below.',
         'التحديث غير متاح مؤقتًا. تظهر آخر بيانات مؤكدة أدناه.',
       ),
-      QueueFailure.denied => t(
+      PollingFailure.denied => t(
         'Your access has changed. Sign in again or check with the clinic.',
         'تغير وصولك. سجّل الدخول مجددًا أو راجع العيادة.',
       ),
-      QueueFailure.unavailable => t(
+      PollingFailure.unavailable => t(
         'This queue is no longer available.',
         'لم تعد قائمة الانتظار هذه متاحة.',
       ),
-      QueueFailure.error => t(
+      PollingFailure.error => t(
         'The queue could not be loaded. Please try again.',
         'تعذر تحميل قائمة الانتظار. حاول مجددًا.',
       ),
@@ -254,7 +266,7 @@ class QueueContents extends StatelessWidget {
           const Center(child: CircularProgressIndicator()),
         const SizedBox(height: 20),
         OutlinedButton(
-          onPressed: busy || failure == QueueFailure.denied ? null : refresh,
+          onPressed: busy || failure == PollingFailure.denied ? null : refresh,
           child: Text(
             t(
               busy ? 'Updating…' : 'Refresh queue',

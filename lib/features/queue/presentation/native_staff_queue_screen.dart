@@ -10,9 +10,10 @@ import '../../profile/data/account_provider.dart';
 import '../../availability/data/clinic_time.dart';
 import '../../appointments/presentation/appointment_status.dart';
 import '../../reception/data/clinic_day.dart';
-import '../data/native_queue_poller.dart';
+import '../../../core/polling/native_foreground_poller.dart';
 import '../data/queue_providers.dart';
 import 'native_queue_screen.dart';
+import '../../notifications/presentation/native_notification_action.dart';
 
 enum ClinicalAction { checkIn, start, complete }
 
@@ -119,7 +120,7 @@ class _StaffSessionState extends ConsumerState<_StaffSession> {
   Future<void> act(
     ClinicalAction action,
     StaffAppointment row,
-    NativeQueuePoller<StaffQueueWindow> poller,
+    NativeForegroundPoller<StaffQueueWindow> poller,
   ) async {
     if (_busy || poller.value.busy || poller.value.failure != null) return;
     var present = false, validation = false;
@@ -323,6 +324,7 @@ class _StaffSessionState extends ConsumerState<_StaffSession> {
         );
     return QueueScaffold(
       ar: ar,
+      actions: const [NativeNotificationAction()],
       child: ValueListenableBuilder(
         valueListenable: poller,
         builder: (context, state, _) {
@@ -342,7 +344,7 @@ class _StaffSessionState extends ConsumerState<_StaffSession> {
                 ),
               ),
               const SizedBox(height: 12),
-              if (_notice != null && state.failure != QueueFailure.denied)
+              if (_notice != null && state.failure != PollingFailure.denied)
                 Semantics(
                   liveRegion: true,
                   child: Text(switch (_notice) {
@@ -447,7 +449,7 @@ class _ConfirmationAuthority extends ConsumerWidget {
   });
   final String uid;
   final ClinicMembership clinic;
-  final NativeQueuePoller<StaffQueueWindow> poller;
+  final NativeForegroundPoller<StaffQueueWindow> poller;
   final Widget Function() builder;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -467,7 +469,7 @@ class _ConfirmationAuthority extends ConsumerWidget {
     return ValueListenableBuilder(
       valueListenable: poller,
       builder: (context, state, _) =>
-          allowed && state.failure != QueueFailure.denied
+          allowed && state.failure != PollingFailure.denied
           ? builder()
           : AlertDialog(
               content: Text(

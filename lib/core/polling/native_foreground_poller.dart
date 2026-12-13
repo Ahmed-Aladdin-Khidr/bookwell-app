@@ -2,33 +2,35 @@ import 'dart:async';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
-import '../../../core/analytics/native_usage_actions.dart';
+import '../analytics/native_usage_actions.dart';
 
-enum QueueFailure { error, stale, denied, unavailable }
+enum PollingFailure { error, stale, denied, unavailable }
 
 @immutable
-class NativeQueueSnapshot<T> {
-  const NativeQueueSnapshot({this.data, this.busy = false, this.failure});
+class NativePollingSnapshot<T> {
+  const NativePollingSnapshot({this.data, this.busy = false, this.failure});
   final T? data;
   final bool busy;
-  final QueueFailure? failure;
+  final PollingFailure? failure;
 }
 
 /// Memory-only polling. Widget lifecycle, identity scopes and cancellation own its lifetime.
-class NativeQueuePoller<T> extends ValueNotifier<NativeQueueSnapshot<T>>
+class NativeForegroundPoller<T> extends ValueNotifier<NativePollingSnapshot<T>>
     with WidgetsBindingObserver {
-  NativeQueuePoller({
+  NativeForegroundPoller({
     required this.load,
     required this.begin,
     bool Function(T)? terminal,
     bool? foreground,
+    this.interval = const Duration(seconds: 15),
   }) : terminal = terminal ?? ((_) => false),
        _foreground =
            foreground ??
            (WidgetsBinding.instance.lifecycleState == null ||
                WidgetsBinding.instance.lifecycleState ==
                    AppLifecycleState.resumed),
-       super(NativeQueueSnapshot<T>());
+       super(NativePollingSnapshot<T>());
+  final Duration interval;
   final Future<T> Function(CancelToken) load;
   final void Function(UsageEventOutcomeEnum) Function(bool refresh) begin;
   final bool Function(T) terminal;
@@ -59,7 +61,7 @@ class NativeQueuePoller<T> extends ValueNotifier<NativeQueueSnapshot<T>>
     _timer?.cancel();
     _cancel?.cancel('queue_access_changed');
     _finish?.call(UsageEventOutcomeEnum.cancelled);
-    value = NativeQueueSnapshot(failure: QueueFailure.denied);
+    value = NativePollingSnapshot(failure: PollingFailure.denied);
   }
 
   /// A confirmed write invalidates a potentially older in-flight read.
@@ -69,9 +71,9 @@ class NativeQueuePoller<T> extends ValueNotifier<NativeQueueSnapshot<T>>
     _sequence++;
     _cancel?.cancel('queue_changed');
     _finish?.call(UsageEventOutcomeEnum.cancelled);
-    value = NativeQueueSnapshot(
+    value = NativePollingSnapshot(
       data: value.data,
-      failure: value.data == null ? null : QueueFailure.stale,
+      failure: value.data == null ? null : PollingFailure.stale,
     );
     if (_foreground) unawaited(_next(true));
   }
@@ -88,9 +90,9 @@ class NativeQueuePoller<T> extends ValueNotifier<NativeQueueSnapshot<T>>
       _cancel?.cancel('queue_background');
       _finish?.call(UsageEventOutcomeEnum.cancelled);
       _cancel = null;
-      value = NativeQueueSnapshot(
+      value = NativePollingSnapshot(
         data: value.data,
-        failure: value.data == null ? value.failure : QueueFailure.stale,
+        failure: value.data == null ? value.failure : PollingFailure.stale,
       );
     } else if (!_denied && !(value.data != null && terminal(value.data as T))) {
       unawaited(_next(value.data != null));
@@ -112,7 +114,7 @@ class NativeQueuePoller<T> extends ValueNotifier<NativeQueueSnapshot<T>>
 
     _cancel = cancel;
     _finish = finish;
-    value = NativeQueueSnapshot(
+    value = NativePollingSnapshot(
       data: value.data,
       busy: true,
       failure: value.failure,
@@ -128,7 +130,7 @@ class NativeQueuePoller<T> extends ValueNotifier<NativeQueueSnapshot<T>>
       if (!current()) return;
       _failures = 0;
       _stopped = false;
-      value = NativeQueueSnapshot(data: result, busy: true);
+      value = NativePollingSnapshot(data: result, busy: true);
     } catch (error) {
       finish(
         cancel.isCancelled
@@ -140,31 +142,41 @@ class NativeQueuePoller<T> extends ValueNotifier<NativeQueueSnapshot<T>>
       if (status == 401 || status == 403) {
         _denied = true;
         _stopped = true;
-        value = NativeQueueSnapshot(busy: true, failure: QueueFailure.denied);
+        value = NativePollingSnapshot(
+          busy: true,
+          failure: PollingFailure.denied,
+        );
       } else if (status == 404) {
         _stopped = true;
-        value = NativeQueueSnapshot(
+        value = NativePollingSnapshot(
           busy: true,
-          failure: QueueFailure.unavailable,
+          failure: PollingFailure.unavailable,
         );
       } else {
         _failures = (_failures + 1).clamp(1, 3);
-        value = NativeQueueSnapshot(
+        value = NativePollingSnapshot(
           data: value.data,
           busy: true,
-          failure: value.data == null ? QueueFailure.error : QueueFailure.stale,
+          failure: value.data == null
+              ? PollingFailure.error
+              : PollingFailure.stale,
         );
       }
     } finally {
       if (current()) {
         _cancel = null;
         _finish = null;
-        value = NativeQueueSnapshot(data: value.data, failure: value.failure);
+        value = NativePollingSnapshot(data: value.data, failure: value.failure);
         if (_foreground &&
             !_stopped &&
             !(value.data != null && terminal(value.data as T))) {
           _timer = Timer(
-            Duration(seconds: 15 * (1 << _failures)),
+            Duration(
+              milliseconds: (interval.inMilliseconds * (1 << _failures)).clamp(
+                1000,
+                120000,
+              ),
+            ),
             () => unawaited(_next(true)),
           );
         }
