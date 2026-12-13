@@ -1,0 +1,9 @@
+# Exact reviewed historical Firebase public identifiers and CocoaPods spec checksums only.
+3b0218d1827dc080f8de6201e7e5781538b1119f:assets/firebase-public.json:gcp-api-key:3
+3b0218d1827dc080f8de6201e7e5781538b1119f:assets/firebase-public.json:gcp-api-key:11
+3b0218d1827dc080f8de6201e7e5781538b1119f:assets/firebase-public.json:gcp-api-key:12
+44506055a8d4f331cab8be0f7cb97df448f2ec90:ios/Podfile.lock:generic-api-key:151
+44506055a8d4f331cab8be0f7cb97df448f2ec90:ios/Podfile.lock:generic-api-key:154
+44506055a8d4f331cab8be0f7cb97df448f2ec90:ios/Podfile.lock:generic-api-key:157
+44506055a8d4f331cab8be0f7cb97df448f2ec90:ios/Podfile.lock:generic-api-key:158
+44506055a8d4f331cab8be0f7cb97df448f2ec90:ios/Podfile.lock:generic-api-key:166
