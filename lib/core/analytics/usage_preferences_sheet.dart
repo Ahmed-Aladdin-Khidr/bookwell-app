@@ -52,8 +52,8 @@ class _UsagePreferencesSheetState extends ConsumerState<UsagePreferencesSheet> {
               const SizedBox(height: 12),
               Text(
                 t(
-                  'We measure screens and actions to improve Bookwell. Form details and clinic information are excluded.',
-                  'نقيس الشاشات والإجراءات لتحسين Bookwell. نستبعد تفاصيل النماذج ومعلومات العيادة.',
+                  'Usage statistics are optional and off until you agree. Change your choice here without affecting your account or bookings. We measure screens and actions, excluding form details and clinic information.',
+                  'إحصاءات الاستخدام اختيارية ومتوقفة حتى توافق. يمكنك تغيير اختيارك هنا دون التأثير على الحساب أو الحجوزات. نقيس الشاشات والإجراءات فقط، دون تفاصيل النماذج أو العيادة.',
                 ),
               ),
               const SizedBox(height: 16),
