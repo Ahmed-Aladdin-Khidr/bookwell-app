@@ -19,3 +19,13 @@ Sources: https://patrol.leancode.co/documentation and https://patrol.leancode.co
 On Flutter 3.44.5, the first instrumentation build failed before running the harness: `compileFlutterBuildDebug` was missing while configuring `copyJniLibsflutterBuildDebug`. Upstream confirms this regression: https://github.com/flutter/flutter/issues/189049 . Keep this failure distinct from an app/test assertion failure. No successful Patrol acceptance is recorded yet. Investigate the upstream stable patch before retrying; do not silently edit the shared Flutter SDK.
 
 The settings-level workaround requests `:app:assembleDebug` alongside the exact standalone `:app:assembleDebugAndroidTest` task only when Patrol sets `patrol-enabled=true`. Flutter's `shouldConfigureFlutterTask` otherwise omits compile tasks for that single instrumentation assemble. The shared SDK is unchanged; ordinary/release task lists are unchanged. Remove this workaround after adopting an upstream-fixed SDK and verifying the same native test.
+
+
+## Account-bound push signals
+
+`PushLifecycleSource` isolates the SDK's notification/rotation signals from message payloads. The production source still uses Firebase SDK delivery and current Firebase user identity. Riverpod listeners re-check that identity before refreshing or navigating, cancel subscriptions on disposal, and ignore late initial-notification futures. Rotation calls the existing serialized controller, which requires retained opt-in and never requests permission automatically.
+
+`test/native_push_lifecycle_test.dart` drives these application boundaries with controlled signals, including identity changes, disposal and late completion. It does not prove OS notification tray taps, background delivery or physical-device behavior. Reuse the separately saved real Android FCM and EN/AR Web Push provider receipts; finish OS/authenticated lifecycle acceptance with the owned emulator before merging the native push release.
+
+
+The optional `patrol_test/notification_lifecycle_test.dart` uses the real Android Firebase Messaging SDK, native notification shade/tap controls and the production lifecycle coordinator. Its actor and registration backend are synthetic; its local TLS bridge pins one ephemeral certificate and sends only generic alerts to the owned emulator. No Firebase user is created. The bridge must keep provider credentials and tokens in memory, expire within20minutes and remove its temporary config on cleanup. Record this as OS delivery/tap/coordinator acceptance, not a complete authenticated clinic journey. iOS Podfile.lock includes the already-pinned Patrol plugin required by simulator builds.

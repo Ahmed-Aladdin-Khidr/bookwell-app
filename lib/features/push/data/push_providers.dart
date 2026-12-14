@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:io';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import '../../../core/i18n/app_language.dart';
 import '../../notifications/data/notification_providers.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -8,6 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_providers.dart';
 import '../domain/push_controller.dart';
 import 'push_adapters.dart';
+import 'push_lifecycle_source.dart';
+
+final nativePushLifecycleSourceProvider = Provider<PushLifecycleSource>(
+  (ref) => FirebasePushLifecycleSource(),
+);
 
 final nativePushControllerProvider = Provider<NativePushController>(
   (ref) => NativePushController(
@@ -26,26 +29,25 @@ final nativePushLifecycleProvider = StreamProvider.autoDispose.family<int, Strin
   ref,
   uid,
 ) {
-  if (!Platform.isAndroid) return const Stream<int>.empty();
+  final source = ref.watch(nativePushLifecycleSourceProvider);
+  if (!source.supported) return const Stream<int>.empty();
   final events = StreamController<int>();
   var disposed = false, sequence = 0;
-  final service = FirebaseMessaging.instance;
   void refresh() {
-    if (disposed || FirebaseAuth.instance.currentUser?.uid != uid) return;
+    if (disposed || source.currentActor != uid) return;
     ref.invalidate(notificationSummaryProvider(uid));
     ref.invalidate(notificationInboxProvider);
   }
 
   void open() {
-    if (disposed || FirebaseAuth.instance.currentUser?.uid != uid) return;
+    if (disposed || source.currentActor != uid) return;
     refresh();
     events.add(++sequence);
   }
 
   // Token-based HTTP v1 backend; newer FID registration is a separate contract.
-  // ignore: deprecated_member_use
-  final rotation = service.onTokenRefresh.listen((_) async {
-    if (disposed || FirebaseAuth.instance.currentUser?.uid != uid) return;
+  final rotation = source.tokenRefresh.listen((_) async {
+    if (disposed || source.currentActor != uid) return;
     try {
       await ref
           .read(nativePushControllerProvider)
@@ -58,10 +60,10 @@ final nativePushLifecycleProvider = StreamProvider.autoDispose.family<int, Strin
       /* Existing in-app inbox remains the source of truth. */
     }
   });
-  final foreground = FirebaseMessaging.onMessage.listen((_) => refresh());
-  final opened = FirebaseMessaging.onMessageOpenedApp.listen((_) => open());
-  service.getInitialMessage().then((message) {
-    if (message != null) open();
+  final foreground = source.foreground.listen((_) => refresh());
+  final opened = source.opened.listen((_) => open());
+  source.initialMessage().then((present) {
+    if (present) open();
   }, onError: (Object _) {});
   ref.onDispose(() {
     disposed = true;
