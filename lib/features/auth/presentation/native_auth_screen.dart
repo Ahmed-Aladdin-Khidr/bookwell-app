@@ -69,7 +69,10 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
     try {
       final gateway = await ref.read(authGatewayProvider.future);
       await action(gateway);
-      if (mounted && success != null) setState(() => _message = success);
+      if (mounted) {
+        _password.clear();
+        if (success != null) setState(() => _message = success);
+      }
     } on FirebaseAuthException catch (error) {
       if (mounted) {
         setState(() {
@@ -368,7 +371,14 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
                     /* Sign-out must still clear private account access. */
                   }
                 }
-                await gateway.signOut();
+                try {
+                  await gateway.signOut();
+                } finally {
+                  if (mounted) {
+                    _email.clear();
+                    _password.clear();
+                  }
+                }
               }),
         child: Text(text('Sign out', 'تسجيل الخروج')),
       ),
