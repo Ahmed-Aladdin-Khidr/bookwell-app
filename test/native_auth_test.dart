@@ -15,6 +15,7 @@ class FakeGateway implements AuthGateway {
   AuthIdentity? user;
   String? recovered;
   int signIns = 0;
+  bool completeSignIn = false, failSignOut = false;
   @override
   Stream<AuthIdentity?> get identities async* {
     yield user;
@@ -26,6 +27,10 @@ class FakeGateway implements AuthGateway {
   @override
   Future<void> signIn(String email, String password) async {
     signIns++;
+    if (completeSignIn) {
+      user = const AuthIdentity(uid: 'synthetic', verified: false);
+      changes.add(user);
+    }
   }
 
   @override
@@ -48,6 +53,7 @@ class FakeGateway implements AuthGateway {
   Future<void> signOut() async {
     user = null;
     changes.add(null);
+    if (failSignOut) throw StateError('synthetic_sign_out_cleanup_failure');
   }
 }
 
@@ -74,6 +80,50 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  for (final failSignOut in [false, true]) {
+    testWidgets(
+      'credentials clear after sign-in and logout (cleanup failure: $failSignOut)',
+      (tester) async {
+        final gateway = FakeGateway()
+          ..completeSignIn = true
+          ..failSignOut = failSignOut;
+        await mount(tester, gateway);
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Email address'),
+          'synthetic@example.invalid',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Password'),
+          'synthetic-password-only',
+        );
+        final signIn = find.text('Sign in');
+        await tester.ensureVisible(signIn);
+        await tester.tap(signIn);
+        await tester.pumpAndSettle();
+        expect(gateway.signIns, 1);
+        expect(find.text('Check your email'), findsOneWidget);
+        final signOut = find.text('Sign out');
+        await tester.ensureVisible(signOut);
+        await tester.tap(signOut);
+        await tester.pumpAndSettle();
+        expect(find.byType(TextFormField), findsNWidgets(2));
+        final retained = tester
+            .widgetList<TextFormField>(find.byType(TextFormField))
+            .map((field) => field.controller!.text)
+            .toList();
+        expect(
+          retained,
+          everyElement(isEmpty),
+          reason:
+              'A signed-out screen must not retain prior account credentials',
+        );
+        expect(gateway.user, isNull);
+        expect(tester.takeException(), isNull);
+        await gateway.changes.close();
+      },
+    );
   }
 
   testWidgets('entry point shows native forms without creating a webview', (
