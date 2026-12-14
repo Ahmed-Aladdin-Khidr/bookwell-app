@@ -44,19 +44,21 @@ dependencies:
   shared_preferences: ^2.5.6
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
+  firebase_messaging: 17.1.0
   google_sign_in: ^7.2.0
   flutter_riverpod: ^3.5.0
   riverpod_annotation: ^4.0.8
   bookwell_sdk:
     git:
       url: https://github.com/Ahmed-Aladdin-Khidr/bookwell-sdk.git
-      ref: 5c030e2b47ca7d460a2c845c1dad85dea0ab12d5
+      ref: 83835e93308de727a64a936a1c8b60310001c472
       path: clients/dart
   dio: ^5.11.1
   timezone: 0.11.2
   flutter_webrtc: 1.7.0
 
 dev_dependencies:
+  patrol: 4.12.0
   integration_test:
     sdk: flutter
   flutter_test:
@@ -115,3 +117,10 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+patrol:
+  app_name: Bookwell
+  android:
+    package_name: com.aladdinpop.bookwell
+  ios:
+    bundle_id: com.aladdinpop.bookwell

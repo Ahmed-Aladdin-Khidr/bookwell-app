@@ -1,3 +1,4 @@
+import '../../push/presentation/native_push_preferences.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -189,6 +190,7 @@ class _InboxSessionState extends ConsumerState<_InboxSession> {
                 ),
               ),
               const SizedBox(height: 16),
+              NativePushPreferences(uid: widget.uid),
               if (data != null)
                 Semantics(
                   liveRegion: true,
