@@ -72,7 +72,7 @@ jobs:
       - name: Verify signer and prepare website metadata
         if: steps.gate.outputs.ready == 'true'
         run: |
-          mkdir release
+          mkdir -p release
           cp build/app/outputs/flutter-apk/app-release.apk release/bookwell-android.apk
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           python3 tools/make-release.py --apk release/bookwell-android.apk --apksigner "$APKSIGNER" --aapt "$(dirname "$APKSIGNER")/aapt" --sha '${{ steps.gate.outputs.sha }}' --tag '${{ steps.gate.outputs.tag }}' --version '${{ steps.gate.outputs.version }}' --code '${{ steps.gate.outputs.versionCode }}' --out release/release.json
