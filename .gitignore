@@ -46,3 +46,7 @@ app.*.map.json
 
 # Reproducible brand renderer dependencies
 tools/brand/node_modules/
+
+# Patrol generated bundle and private local defines.
+test_bundle.dart
+.patrol.env
