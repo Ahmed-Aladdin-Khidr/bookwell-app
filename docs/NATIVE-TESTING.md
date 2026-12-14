@@ -13,3 +13,9 @@ Wait for exact emulator identity and package-service readiness first. The saved 
 After first harness acceptance, add focused real permission-denial, notification tap/background/resume journeys using Patrol selectors. A smoke pass is not real authentication, push or clinic acceptance. Reuse test-without-building only with unchanged app/test/native sources. Debug emulator timing is diagnostic; physical-device profile measurements remain distinct.
 
 Sources: https://patrol.leancode.co/documentation and https://patrol.leancode.co/documentation/compatibility-table and https://docs.flutter.dev/tools/devtools . Free core tooling only; no paid device service.
+
+## First-run limitation (14 December 2026)
+
+On Flutter 3.44.5, the first instrumentation build failed before running the harness: `compileFlutterBuildDebug` was missing while configuring `copyJniLibsflutterBuildDebug`. Upstream confirms this regression: https://github.com/flutter/flutter/issues/189049 . Keep this failure distinct from an app/test assertion failure. No successful Patrol acceptance is recorded yet. Investigate the upstream stable patch before retrying; do not silently edit the shared Flutter SDK.
+
+The settings-level workaround requests `:app:assembleDebug` alongside the exact standalone `:app:assembleDebugAndroidTest` task only when Patrol sets `patrol-enabled=true`. Flutter's `shouldConfigureFlutterTask` otherwise omits compile tasks for that single instrumentation assemble. The shared SDK is unchanged; ordinary/release task lists are unchanged. Remove this workaround after adopting an upstream-fixed SDK and verifying the same native test.

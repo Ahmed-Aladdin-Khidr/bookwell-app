@@ -3,9 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:patrol/patrol.dart';
 
 void main() {
-  patrolTest('owned Android harness survives a native home transition', (
-    $,
-  ) async {
+  patrolTest('owned Android harness invokes the native home action', ($) async {
     await $.pumpWidgetAndSettle(
       const MaterialApp(
         home: Scaffold(

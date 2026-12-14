@@ -23,4 +23,16 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.3.20" apply false
 }
 
+// Flutter 3.44.5 skips Flutter compile tasks for a lone instrumentation assemble.
+// Patrol builds the app first, then invokes this task separately. Request both
+// tasks only for Patrol's exact debug instrumentation build; release builds and
+// ordinary Flutter integration tests retain their existing task graphs.
+// https://github.com/flutter/flutter/issues/189049
+if (gradle.startParameter.projectProperties["patrol-enabled"] == "true" &&
+    gradle.startParameter.taskNames == listOf(":app:assembleDebugAndroidTest")) {
+    gradle.startParameter.setTaskNames(
+        listOf(":app:assembleDebug", ":app:assembleDebugAndroidTest")
+    )
+}
+
 include(":app")
