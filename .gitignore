@@ -50,3 +50,9 @@ tools/brand/node_modules/
 # Patrol generated bundle and private local defines.
 test_bundle.dart
 .patrol.env
+
+# Android Kotlin incremental compiler cache.
+/android/.kotlin/
+
+# Local, platform-specific review renders; not part of product or CI tests.
+/design_review/

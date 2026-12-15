@@ -10,6 +10,8 @@ import '../../../core/network/api_providers.dart';
 import '../../auth/data/auth_providers.dart';
 import '../data/publication_provider.dart';
 import 'native_directory_screen.dart';
+import 'native_clinic_link_panel.dart';
+import '../data/directory_providers.dart';
 
 String publicPhoneDigits(String value) => value
     .replaceAllMapped(RegExp(r'[٠-٩]'), (m) => '${m[0]!.codeUnitAt(0) - 0x660}')
@@ -340,6 +342,27 @@ class _PublicationEditorState extends ConsumerState<_PublicationEditor> {
                       ),
                     ),
               child: Text(t('View published profile', 'عرض الملف المنشور')),
+            ),
+          if (_published)
+            NativeClinicLinkPanel(
+              slug: widget.slug,
+              ar: ar,
+              canCopy: () {
+                final current = ref.read(authIdentityProvider).asData?.value;
+                return _published &&
+                    !_busy &&
+                    current?.uid == widget.uid &&
+                    current?.verified == true;
+              },
+              loadPublished: () async {
+                final result = await ref
+                    .read(publicDirectoryApiProvider)
+                    .getPublicClinic(slug: widget.slug);
+                if (result.data == null) {
+                  throw const FormatException('missing_public_clinic');
+                }
+                return result.data!;
+              },
             ),
           const SizedBox(height: 24),
           Form(
