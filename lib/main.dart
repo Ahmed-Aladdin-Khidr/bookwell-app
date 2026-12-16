@@ -1,3 +1,4 @@
+import 'features/directory/presentation/native_clinic_campaign_entry.dart';
 import 'features/push/data/push_providers.dart';
 import 'features/auth/data/auth_providers.dart';
 import 'features/home/presentation/native_patient_home.dart';
@@ -60,8 +61,13 @@ class BookwellApp extends ConsumerWidget {
         title: 'Bookwell',
         debugShowCheckedModeBanner: false,
         theme: bookwellTheme(),
-        home: const NativePatientHome(),
+        onGenerateInitialRoutes: (initialRoute) => initialClinicCampaignRoutes(
+          initialRoute,
+          (_) => const NativePatientHome(),
+        ),
         onGenerateRoute: (settings) {
+          final campaignRoute = clinicCampaignRoute(settings.name);
+          if (campaignRoute != null) return campaignRoute;
           if (settings.name != 'notifications' ||
               settings.arguments is! String) {
             return null;

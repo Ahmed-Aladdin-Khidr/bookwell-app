@@ -65,11 +65,11 @@ void main() {
     () {
       expect(
         clinicPublicLink(slug, arabic: false).toString(),
-        'https://app.bookwell.aladdinpop.com/app/clinics/$slug/',
+        'https://bookwell.aladdinpop.com/go/$slug/',
       );
       expect(
         clinicPublicLink(slug, arabic: true).toString(),
-        'https://app.bookwell.aladdinpop.com/ar/app/clinics/$slug/',
+        'https://bookwell.aladdinpop.com/ar/go/$slug/',
       );
       for (final bad in [
         '../other',
