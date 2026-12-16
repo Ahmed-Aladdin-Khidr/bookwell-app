@@ -79,29 +79,35 @@ class HostedAiGateway implements AiGateway, AiClinicLinkGateway {
   @override
   Future<AiPresentation> submit(String message, {String? replyLanguage}) async {
     final token = await readAttestation();
-    final response = await dio.post<dynamic>(
-      '/me/ai/turns',
-      options: Options(
-        extra: {
-          'secure': <Object>[true],
+    final Response<dynamic> response;
+    try {
+      response = await dio.post<dynamic>(
+        '/me/ai/turns',
+        options: Options(
+          extra: {
+            'secure': <Object>[true],
+          },
+          headers: {'X-Firebase-AppCheck': token},
+          followRedirects: false,
+          receiveTimeout: const Duration(seconds: 45),
+        ),
+        data: {
+          'requestId': _uuid(),
+          'message': message,
+          'role': role,
+          if (clinicId != null) 'clinicId': clinicId,
+          if (selectedClinicSlug != null)
+            'selectedClinicSlug': selectedClinicSlug,
+          'replyLanguage': ?replyLanguage,
+          'uiLocale': uiLocale,
+          'disclosureDigest': disclosureDigest,
+          'adultConfirmed': true,
         },
-        headers: {'X-Firebase-AppCheck': token},
-        followRedirects: false,
-        receiveTimeout: const Duration(seconds: 45),
-      ),
-      data: {
-        'requestId': _uuid(),
-        'message': message,
-        'role': role,
-        if (clinicId != null) 'clinicId': clinicId,
-        if (selectedClinicSlug != null)
-          'selectedClinicSlug': selectedClinicSlug,
-        'replyLanguage': ?replyLanguage,
-        'uiLocale': uiLocale,
-        'disclosureDigest': disclosureDigest,
-        'adultConfirmed': true,
-      },
-    );
+      );
+    } on DioException catch (failure) {
+      if (failure.response?.statusCode == 429) throw const AiUsageLimited();
+      rethrow;
+    }
     final data = _object(response.data);
     if (data['disclosureDigest'] != null &&
         data['disclosureDigest'] != disclosureDigest) {

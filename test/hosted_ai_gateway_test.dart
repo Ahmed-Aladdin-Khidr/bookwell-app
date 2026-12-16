@@ -128,4 +128,25 @@ void main() {
     };
     await expectLater(g.submit('Show schedule today'), throwsFormatException);
   });
+  test(
+    '429 produces an explicit usage limit without retrying a turn',
+    () async {
+      final adapter = Adapter(),
+          sdk = createClinicClient(
+            () async => 'synthetic-bearer',
+            transport: Dio()..httpClientAdapter = adapter,
+          );
+      final gateway = await HostedAiGateway.create(
+        dio: sdk.dio,
+        readAttestation: () async => 'synthetic',
+        uiLocale: 'ar',
+      );
+      adapter.status = 429;
+      await expectLater(
+        gateway.submit('Please book'),
+        throwsA(isA<AiUsageLimited>()),
+      );
+      expect(adapter.calls.length, 2);
+    },
+  );
 }

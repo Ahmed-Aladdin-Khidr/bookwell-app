@@ -128,38 +128,35 @@ class _LoaderState extends ConsumerState<_AiLoader> {
         child: Scaffold(
           appBar: AppBar(title: Text(t('Bookwell AI', 'مساعد Bookwell'))),
           body: SafeArea(
-            child: Padding(
+            child: ListView(
               padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    t(
-                      'Booking help, with you in control',
-                      'مساعدة في الحجز، والقرار لك',
-                    ),
-                    style: Theme.of(context).textTheme.headlineSmall,
+              children: [
+                Text(
+                  t(
+                    'Booking help, with you in control',
+                    'مساعدة في الحجز، والقرار لك',
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    t(
-                      'The assistant suggests clinic options and appointment drafts. You can edit, accept or reject. It does not give medical advice or book without your final confirmation.',
-                      'يقترح المساعد خيارات العيادات ومسودات المواعيد. يمكنك التعديل والقبول أو الرفض. لا يقدم نصائح طبية ولا يؤكد الحجز دون موافقتك النهائية.',
-                    ),
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  t(
+                    'The assistant suggests clinic options and appointment drafts. You can edit, accept or reject. It does not give medical advice or book without your final confirmation.',
+                    'يقترح المساعد خيارات العيادات ومسودات المواعيد. يمكنك التعديل والقبول أو الرفض. لا يقدم نصائح طبية ولا يؤكد الحجز دون موافقتك النهائية.',
                   ),
-                  CheckboxListTile(
-                    value: adult,
-                    onChanged: (v) => setState(() => adult = v == true),
-                    title: Text(t('I am 18 or older', 'عمري ١٨ عامًا أو أكثر')),
+                ),
+                CheckboxListTile(
+                  value: adult,
+                  onChanged: (v) => setState(() => adult = v == true),
+                  title: Text(t('I am 18 or older', 'عمري ١٨ عامًا أو أكثر')),
+                ),
+                FilledButton(
+                  onPressed: adult ? load : null,
+                  child: Text(
+                    t('See provider and privacy', 'عرض المزود والخصوصية'),
                   ),
-                  FilledButton(
-                    onPressed: adult ? load : null,
-                    child: Text(
-                      t('See provider and privacy', 'عرض المزود والخصوصية'),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

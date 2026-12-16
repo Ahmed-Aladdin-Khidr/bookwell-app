@@ -132,15 +132,20 @@ class _ScreenState extends State<NativeAiAssistantScreen> {
         result = next;
         message.clear();
       });
-    } catch (_) {
+    } catch (failure) {
       if (mounted &&
           identical(widget.gateway, gateway) &&
           operationGeneration == generation) {
         setState(
-          () => error = t(
-            'We couldn’t complete that request. Your normal booking controls remain available.',
-            'تعذر إكمال الطلب. أدوات الحجز المعتادة متاحة.',
-          ),
+          () => error = failure is AiUsageLimited
+              ? t(
+                  'AI usage limit reached. Try again later; you can keep booking directly.',
+                  'تم بلوغ حد استخدام الذكاء الاصطناعي. حاول لاحقًا؛ يمكنك متابعة الحجز مباشرة.',
+                )
+              : t(
+                  'We couldn’t complete that request. Your normal booking controls remain available.',
+                  'تعذر إكمال الطلب. أدوات الحجز المعتادة متاحة.',
+                ),
         );
       }
     } finally {
@@ -181,6 +186,14 @@ class _ScreenState extends State<NativeAiAssistantScreen> {
                     const SizedBox(height: 8),
                     Text(privacyText('data', disclosure.dataSummary)),
                     Text(
+                      disclosure.providerName == 'Google Gemini'
+                          ? privacyText('training', disclosure.trainingSummary)
+                          : privacyText(
+                              'retention',
+                              disclosure.retentionSummary,
+                            ),
+                    ),
+                    Text(
                       t(
                         'Google App Check verifies app signals to protect AI usage. Account limits apply across IP and VPN changes.',
                         'يتحقق Google App Check من إشارات التطبيق لحماية استخدام الذكاء الاصطناعي. تسري حدود الحساب عبر تغييرات عنوان الشبكة وVPN.',
@@ -205,7 +218,15 @@ class _ScreenState extends State<NativeAiAssistantScreen> {
                           ),
                         ),
                         for (final url in disclosure.policyUrls)
-                          SelectableText(url),
+                          TextButton(
+                            onPressed: () => launchUrl(
+                              Uri.parse(url),
+                              mode: LaunchMode.externalApplication,
+                            ),
+                            child: Text(
+                              t('Read provider policy', 'اقرأ سياسة المزود'),
+                            ),
+                          ),
                       ],
                     ),
                   ],

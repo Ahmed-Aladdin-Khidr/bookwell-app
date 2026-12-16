@@ -94,3 +94,7 @@ class AiClinicLinkSelection extends AiPresentation {
 abstract interface class AiClinicLinkGateway {
   Future<Uri> confirmClinicLink(String slug, String language);
 }
+
+class AiUsageLimited implements Exception {
+  const AiUsageLimited();
+}

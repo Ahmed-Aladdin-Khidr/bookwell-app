@@ -404,4 +404,21 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('Arabic usage limit stays visible without retrying or applying', (
+    tester,
+  ) async {
+    final g = FakeAiGateway()..pending = Completer<AiPresentation>();
+    var opened = 0;
+    await tester.pumpWidget(app(g, (_, _) => opened++, ar: true));
+    await tester.pumpAndSettle();
+    await send(tester);
+    g.pending!.completeError(const AiUsageLimited());
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('تم بلوغ حد استخدام الذكاء الاصطناعي'),
+      findsOneWidget,
+    );
+    expect(g.calls, 1);
+    expect(opened, 0);
+  });
 }
