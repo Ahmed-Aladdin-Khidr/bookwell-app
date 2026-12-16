@@ -97,6 +97,44 @@ Future<void> send(WidgetTester tester) async {
 }
 
 void main() {
+  for (final uiAr in [false, true]) {
+    for (final answerAr in [false, true]) {
+      testWidgets(
+        'knowledge answer direction follows content, CTA follows UI: uiAr=$uiAr answerAr=$answerAr',
+        (tester) async {
+          final title = answerAr
+              ? 'تثبيت Bookwell على آيفون'
+              : 'Installing Bookwell on iPhone';
+          final text = answerAr
+              ? 'استخدم تطبيق الويب القابل للتثبيت على آيفون. نسخة iOS ليست إصدارًا عامًا.'
+              : 'Use the installable web app on iPhone. Native iOS is not a public release.';
+          final gateway = FakeAiGateway()
+            ..next = AiKnowledgeAnswer(
+              title: title,
+              text: text,
+              sourceUrl:
+                  'https://github.com/Ahmed-Aladdin-Khidr/bookwell-app/blob/1cc69c56932984b9f17ec39a54aba347a52fdc79/README.md',
+            );
+          await tester.pumpWidget(app(gateway, (_, _) {}, ar: uiAr));
+          await tester.pumpAndSettle();
+          await send(tester);
+          final direction = answerAr ? TextDirection.rtl : TextDirection.ltr;
+          expect(
+            tester.widget<Text>(find.text(title)).textDirection,
+            direction,
+          );
+          expect(tester.widget<Text>(find.text(text)).textDirection, direction);
+          expect(
+            find.text(uiAr ? 'اقرأ المصدر' : 'Read the source'),
+            findsOneWidget,
+          );
+          expect(gateway.calls, 1);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
+
   testWidgets(
     'reject dismisses a filled proposal with no provider or navigation call',
     (tester) async {
