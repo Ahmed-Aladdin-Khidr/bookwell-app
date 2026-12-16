@@ -39,7 +39,6 @@ class BookwellApp extends ConsumerWidget {
       title: 'Bookwell',
       debugShowCheckedModeBanner: false,
       theme: bookwellTheme(),
-      home: const NativeAuthScreen(),
       onGenerateInitialRoutes: (initialRoute) => initialClinicCampaignRoutes(
         initialRoute,
         (_) => const NativeAuthScreen(),
