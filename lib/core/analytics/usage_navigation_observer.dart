@@ -4,7 +4,12 @@ import 'native_usage.dart';
 
 /// Route labels are fixed UI categories. Route arguments, slugs and account IDs are never read.
 class UsageNavigationObserver extends NavigatorObserver {
-  UsageNavigationObserver({required this.readUsage, required this.rootScreen});
+  UsageNavigationObserver({
+    required this.readUsage,
+    required this.rootScreen,
+    this.landingScreen,
+  });
+  final UsageEventScreenEnum? landingScreen;
   final NativeUsage? Function() readUsage;
   final UsageEventScreenEnum? Function() rootScreen;
   final _routes = <Route<dynamic>>[];
@@ -14,7 +19,8 @@ class UsageNavigationObserver extends NavigatorObserver {
         .whereType<String>();
     final name = names.isEmpty ? '/' : names.last;
     final screen = switch (name) {
-      '/' => rootScreen(),
+      '/' => landingScreen ?? rootScreen(),
+      'account' => rootScreen(),
       'directory' || 'clinic_profile' => UsageEventScreenEnum.clinicDirectory,
       'reception' =>
         rootScreen() == UsageEventScreenEnum.profile

@@ -13,11 +13,13 @@ class NativeAiAssistantScreen extends StatefulWidget {
   const NativeAiAssistantScreen({
     super.key,
     required this.gateway,
+    this.initialMessage = '',
     required this.ar,
     required this.onReviewBooking,
     this.onReviewSchedule,
   });
   final AiGateway gateway;
+  final String initialMessage;
   final bool ar;
   final void Function(String slug, String slotId) onReviewBooking;
   final void Function(int clinicId, String day)? onReviewSchedule;
@@ -61,6 +63,7 @@ class _ScreenState extends State<NativeAiAssistantScreen> {
   @override
   void initState() {
     super.initState();
+    message.text = widget.initialMessage;
     disclosure = widget.gateway.disclosure;
     digest = widget.gateway.disclosureDigest;
   }

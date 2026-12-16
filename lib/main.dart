@@ -1,9 +1,11 @@
 import 'features/directory/presentation/native_clinic_campaign_entry.dart';
+import 'features/push/data/push_providers.dart';
+import 'features/auth/data/auth_providers.dart';
+import 'features/home/presentation/native_patient_home.dart';
 import 'core/analytics/native_usage_boundary.dart';
 import 'core/branding/bookwell_brand.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/i18n/app_language.dart';
-import 'features/auth/presentation/native_auth_screen.dart';
 import 'features/notifications/presentation/native_notifications_screen.dart';
 import 'email_identity.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,36 +30,58 @@ void main() {
   runApp(const ProviderScope(child: BookwellApp()));
 }
 
+final _nativeNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
+  (ref) => GlobalKey<NavigatorState>(),
+);
+
 class BookwellApp extends ConsumerWidget {
   const BookwellApp({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) => NativeUsageBoundary(
-    builder: (observer) => MaterialApp(
-      locale: Locale(ref.watch(appLanguageProvider)),
-      supportedLocales: const [Locale('en'), Locale('ar')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      title: 'Bookwell',
-      debugShowCheckedModeBanner: false,
-      theme: bookwellTheme(),
-      onGenerateInitialRoutes: (initialRoute) => initialClinicCampaignRoutes(
-        initialRoute,
-        (_) => const NativeAuthScreen(),
-      ),
-      onGenerateRoute: (settings) {
-        final campaignRoute = clinicCampaignRoute(settings.name);
-        if (campaignRoute != null) return campaignRoute;
-        if (settings.name != 'notifications' || settings.arguments is! String) {
-          return null;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final navigatorKey = ref.watch(_nativeNavigatorKeyProvider);
+    final identity = ref.watch(authIdentityProvider).asData?.value;
+    if (identity?.verified == true) {
+      final uid = identity!.uid;
+      ref.listen(nativePushLifecycleProvider(uid), (_, next) {
+        final current = ref.read(authIdentityProvider).asData?.value;
+        if (next.asData != null &&
+            current?.uid == uid &&
+            current?.verified == true) {
+          navigatorKey.currentState?.pushNamed('notifications', arguments: uid);
         }
-        return MaterialPageRoute<void>(
-          settings: settings,
-          builder: (_) =>
-              NativeNotificationsScreen(uid: settings.arguments! as String),
-        );
-      },
-      navigatorObservers: [observer],
-    ),
-  );
+      });
+    }
+    return NativeUsageBoundary(
+      patientLanding: true,
+      builder: (observer) => MaterialApp(
+        navigatorKey: navigatorKey,
+        locale: Locale(ref.watch(appLanguageProvider)),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        title: 'Bookwell',
+        debugShowCheckedModeBanner: false,
+        theme: bookwellTheme(),
+        onGenerateInitialRoutes: (initialRoute) => initialClinicCampaignRoutes(
+          initialRoute,
+          (_) => const NativePatientHome(),
+        ),
+        onGenerateRoute: (settings) {
+          final campaignRoute = clinicCampaignRoute(settings.name);
+          if (campaignRoute != null) return campaignRoute;
+          if (settings.name != 'notifications' ||
+              settings.arguments is! String) {
+            return null;
+          }
+          return MaterialPageRoute<void>(
+            settings: settings,
+            builder: (_) =>
+                NativeNotificationsScreen(uid: settings.arguments! as String),
+          );
+        },
+        navigatorObservers: [observer],
+      ),
+    );
+  }
 }
 
 class ClinicShell extends StatefulWidget {
