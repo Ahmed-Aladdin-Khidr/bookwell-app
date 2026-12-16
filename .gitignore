@@ -55,4 +55,8 @@ test_bundle.dart
 pubspec_overrides.yaml
 
 # Local design-review captures; production UI acceptance receipts live outside the app.
+# Android Kotlin incremental compiler cache.
+/android/.kotlin/
+
+# Local, platform-specific review renders; not part of product or CI tests.
 /design_review/
