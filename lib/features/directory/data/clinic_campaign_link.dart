@@ -32,13 +32,28 @@ class ClinicCampaignTarget {
         return null;
       }
     }
-    if (uri.queryParametersAll.keys.any(
-          (key) => !['utm_source', 'utm_medium', 'utm_campaign'].contains(key),
-        ) ||
-        uri.queryParametersAll.values.any(
-          (values) => values.length != 1 || values.single.length > 80,
-        )) {
-      return null;
+    const campaigns = {'utm_source', 'utm_medium', 'utm_campaign'};
+    // Ad platforms append click IDs. Discard them; only the public path selects
+    // a clinic, and neither the target URI nor navigation telemetry retains IDs.
+    const discardedClickIds = {
+      'fbclid',
+      'gclid',
+      'dclid',
+      'msclkid',
+      'ttclid',
+      'igshid',
+    };
+    for (final entry in uri.queryParametersAll.entries) {
+      final limit = campaigns.contains(entry.key)
+          ? 80
+          : discardedClickIds.contains(entry.key)
+          ? 512
+          : 0;
+      if (limit == 0 ||
+          entry.value.length != 1 ||
+          entry.value.single.length > limit) {
+        return null;
+      }
     }
     final match = _path.firstMatch(uri.path);
     return match == null
