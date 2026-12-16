@@ -1,3 +1,4 @@
+import '../../notifications/presentation/native_notification_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/branding/bookwell_brand.dart';
@@ -39,7 +40,25 @@ class _HomeState extends ConsumerState<NativePatientHome> {
       child: Scaffold(
         appBar: AppBar(
           title: const BookwellBrand(),
-          actions: const [UsageLanguageAction(), UsagePrivacyAction()],
+          actions: const [
+            NativeNotificationAction(),
+            UsageLanguageAction(),
+            UsagePrivacyAction(),
+          ],
+        ),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: TextButton.icon(
+              key: const Key('clinic-management-sign-in'),
+              icon: const Icon(Icons.business_outlined),
+              onPressed: () => account(false),
+              label: Text(
+                t('Sign in to manage your clinic', 'سجّل الدخول لإدارة عيادتك'),
+              ),
+            ),
+          ),
         ),
         body: SafeArea(
           child: ListView(
@@ -167,19 +186,6 @@ class _HomeState extends ConsumerState<NativePatientHome> {
                       TextButton(
                         onPressed: () => account(true),
                         child: Text(t('My appointments', 'مواعيدي')),
-                      ),
-                      const SizedBox(height: 12),
-                      const Divider(),
-                      TextButton.icon(
-                        key: const Key('clinic-management-sign-in'),
-                        icon: const Icon(Icons.business_outlined),
-                        onPressed: () => account(false),
-                        label: Text(
-                          t(
-                            'Sign in to manage your clinic',
-                            'سجّل الدخول لإدارة عيادتك',
-                          ),
-                        ),
                       ),
                     ],
                   ),

@@ -1,5 +1,6 @@
+import '../../push/data/push_providers.dart'
+    show nativePushControllerProvider, nativePushBackendProvider;
 import '../../ai/presentation/native_ai_entry.dart';
-import '../../push/data/push_providers.dart';
 import '../../guide/presentation/native_workspace_guide.dart';
 import '../../notifications/presentation/native_notification_action.dart';
 import '../../../core/analytics/usage_preferences_sheet.dart';
@@ -155,17 +156,6 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
   Widget build(BuildContext context) {
     final language = ref.watch(appLanguageProvider),
         identity = ref.watch(authIdentityProvider);
-    final pushIdentity = identity.asData?.value;
-    if (pushIdentity?.verified == true) {
-      ref.listen(nativePushLifecycleProvider(pushIdentity!.uid), (_, next) {
-        if (next.asData != null && mounted) {
-          // Ignore all supplied notification destinations; open the current inbox.
-          Navigator.of(
-            context,
-          ).pushNamed('notifications', arguments: pushIdentity.uid);
-        }
-      });
-    }
     final isArabic = language == 'ar';
     return NativeGuideHost(
       uid: identity.asData?.value?.verified == true

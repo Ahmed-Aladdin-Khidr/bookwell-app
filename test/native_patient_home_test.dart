@@ -1,3 +1,6 @@
+import 'package:bookwell/features/profile/data/account_provider.dart';
+import 'package:bookwell/features/push/data/push_providers.dart';
+import 'support/account_fixture.dart';
 import 'dart:async';
 import 'package:bookwell/main.dart';
 import 'package:bookwell/core/i18n/app_language.dart';
@@ -41,6 +44,20 @@ void main() {
       final bounds = tester.getRect(find.byKey(const Key('open-ai-assistant')));
       expect(bounds.top, greaterThan(0));
       expect(bounds.bottom, lessThanOrEqualTo(844));
+      expect(
+        bounds.bottom,
+        lessThanOrEqualTo(
+          tester
+              .getRect(find.byKey(const Key('clinic-management-sign-in')))
+              .top,
+        ),
+      );
+      expect(
+        tester
+            .getRect(find.byKey(const Key('clinic-management-sign-in')))
+            .bottom,
+        lessThanOrEqualTo(844),
+      );
       expect(tester.takeException(), isNull);
     },
   );
@@ -102,6 +119,12 @@ void main() {
               yield* changes.stream;
             }),
             clinicApiProvider('synthetic').overrideWith((ref) => client),
+            accountProvider(
+              'synthetic',
+            ).overrideWith((ref) async => syntheticAccount()),
+            nativePushLifecycleProvider(
+              'synthetic',
+            ).overrideWith((ref) => const Stream<int>.empty()),
           ],
           child: const BookwellApp(),
         ),

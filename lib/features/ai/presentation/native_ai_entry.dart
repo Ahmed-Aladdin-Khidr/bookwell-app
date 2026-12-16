@@ -1,3 +1,4 @@
+import '../../profile/data/account_provider.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -118,6 +119,8 @@ class _LoaderState extends ConsumerState<_AiLoader> {
       failed = false;
     });
     try {
+      await ref.read(accountProvider(widget.uid).future);
+      if (!mounted) return;
       final next = await HostedAiGateway.create(
         dio: ref.read(clinicApiProvider(widget.uid)).dio,
         readAttestation: AiAppAttestation.token,

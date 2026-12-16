@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'package:bookwell_sdk/bookwell_sdk.dart' as sdk;
+import 'package:bookwell/features/profile/data/account_provider.dart';
+import 'support/account_fixture.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:bookwell/core/network/api_providers.dart';
@@ -47,6 +51,9 @@ void main() {
                 ),
               ),
               clinicApiProvider('synthetic').overrideWith((ref) => client),
+              accountProvider(
+                'synthetic',
+              ).overrideWith((ref) async => syntheticAccount()),
             ],
             child: const MaterialApp(home: NativeAiEntry(uid: 'synthetic')),
           ),
@@ -68,4 +75,42 @@ void main() {
       },
     );
   }
+  testWidgets(
+    'first AI use waits for shared account session before fetching provider configuration',
+    (tester) async {
+      final session = Completer<sdk.Account>();
+      final adapter = Adapter();
+      final client = createClinicClient(
+        () async => 'synthetic-bearer',
+        transport: Dio()..httpClientAdapter = adapter,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authIdentityProvider.overrideWith(
+              (ref) => Stream.value(
+                const AuthIdentity(uid: 'synthetic', verified: true),
+              ),
+            ),
+            clinicApiProvider('synthetic').overrideWith((ref) => client),
+            accountProvider('synthetic').overrideWith((ref) => session.future),
+          ],
+          child: const MaterialApp(home: NativeAiEntry(uid: 'synthetic')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pump();
+      await tester.tap(find.text('See provider and privacy'));
+      await tester.pump();
+      expect(adapter.calls, isEmpty);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      session.complete(syntheticAccount());
+      await tester.pumpAndSettle();
+      expect(adapter.calls.length, 1);
+      expect(adapter.calls.single.path, endsWith('/configuration'));
+      expect(find.byKey(const Key('ai-provider')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
