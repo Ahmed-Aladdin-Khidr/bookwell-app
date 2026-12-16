@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:bookwell/main.dart' as app;
 import 'package:bookwell/core/i18n/app_language.dart';
 import 'package:bookwell/features/ai/data/app_attestation.dart';
-import 'package:bookwell/features/auth/presentation/native_auth_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -77,7 +76,7 @@ void main() {
         'prepare',
       ); // Operator registers attestation and server UID allowlist.
       final container = ProviderScope.containerOf(
-        tester.element(find.byType(NativeAuthScreen).first),
+        tester.element(find.byType(app.BookwellApp).first),
       );
       if (container.read(appLanguageProvider) != 'en') {
         container.read(appLanguageProvider.notifier).toggle();

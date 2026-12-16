@@ -80,6 +80,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const Key('clinic-management-sign-in')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('clinic-management-sign-in')));
+    await tester.pumpAndSettle();
   }
 
   for (final failSignOut in [false, true]) {
@@ -126,18 +132,19 @@ void main() {
     );
   }
 
-  testWidgets('entry point shows native forms without creating a webview', (
-    tester,
-  ) async {
-    final gateway = FakeGateway();
-    await mount(tester, gateway);
-    expect(find.byType(NativeAuthScreen), findsOneWidget);
-    expect(find.byType(WebViewWidget), findsNothing);
-    expect(find.byType(TextFormField), findsNWidgets(2));
-    expect(find.text('Continue with Google'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await gateway.changes.close();
-  });
+  testWidgets(
+    'clinic management action opens native forms without creating a webview',
+    (tester) async {
+      final gateway = FakeGateway();
+      await mount(tester, gateway);
+      expect(find.byType(NativeAuthScreen), findsOneWidget);
+      expect(find.byType(WebViewWidget), findsNothing);
+      expect(find.byType(TextFormField), findsNWidgets(2));
+      expect(find.text('Continue with Google'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await gateway.changes.close();
+    },
+  );
   testWidgets('recovery removes password field and reports neutral outcome', (
     tester,
   ) async {

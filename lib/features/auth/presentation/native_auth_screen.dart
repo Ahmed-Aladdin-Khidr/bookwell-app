@@ -19,7 +19,8 @@ import '../data/auth_providers.dart';
 enum AuthMode { signIn, signUp, recovery }
 
 class NativeAuthScreen extends ConsumerStatefulWidget {
-  const NativeAuthScreen({super.key});
+  const NativeAuthScreen({super.key, this.patientAccess = false});
+  final bool patientAccess;
   @override
   ConsumerState<NativeAuthScreen> createState() => _NativeAuthScreenState();
 }
@@ -210,8 +211,12 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
                       const SizedBox(height: 20),
                       Text(
                         text(
-                          'Your next step, made clear.',
-                          'خطوتك التالية واضحة.',
+                          widget.patientAccess
+                              ? 'Your booking starts here.'
+                              : 'Manage your clinic.',
+                          widget.patientAccess
+                              ? 'حجزك يبدأ من هنا.'
+                              : 'أدِر عيادتك.',
                         ),
                         style: Theme.of(context).textTheme.headlineMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
@@ -219,8 +224,12 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
                       const SizedBox(height: 12),
                       Text(
                         text(
-                          'Sign in to manage your clinic or keep track of your appointments.',
-                          'سجّل الدخول لإدارة عيادتك أو متابعة مواعيدك.',
+                          widget.patientAccess
+                              ? 'Sign in to use your booking assistant and manage your appointments.'
+                              : 'Sign in for your clinic workspace, team and schedule.',
+                          widget.patientAccess
+                              ? 'سجّل الدخول لاستخدام مساعد الحجز ومتابعة مواعيدك.'
+                              : 'سجّل الدخول لمساحة عمل عيادتك وفريقك وجدولك.',
                         ),
                       ),
                       const SizedBox(height: 28),
@@ -321,7 +330,7 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
                 'أكّد بريدك الإلكتروني قبل فتح مساحة عمل العيادة.',
               ),
       ),
-      if(user.verified) const NativeAiAction(compact:false),
+      if (user.verified) const NativeAiAction(compact: false),
       if (user.verified)
         NativeProfilePanel(key: ValueKey(user.uid), uid: user.uid),
       if (!user.verified) ...[

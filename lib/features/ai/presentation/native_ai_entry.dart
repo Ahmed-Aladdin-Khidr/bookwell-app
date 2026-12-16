@@ -54,10 +54,12 @@ class NativeAiEntry extends ConsumerWidget {
   const NativeAiEntry({
     super.key,
     required this.uid,
+    this.initialMessage = '',
     this.selectedClinicSlug,
     this.clinic,
   });
   final String uid;
+  final String initialMessage;
   final String? selectedClinicSlug;
   final ClinicMembership? clinic;
   @override
@@ -79,6 +81,7 @@ class NativeAiEntry extends ConsumerWidget {
     return _AiLoader(
       key: ValueKey('$uid:$locale:${clinic?.clinicId}'),
       uid: uid,
+      initialMessage: initialMessage,
       locale: locale,
       clinic: clinic,
       selectedClinicSlug: selectedClinicSlug,
@@ -90,11 +93,13 @@ class _AiLoader extends ConsumerStatefulWidget {
   const _AiLoader({
     super.key,
     required this.uid,
+    this.initialMessage = '',
     required this.locale,
     this.clinic,
     this.selectedClinicSlug,
   });
   final String uid, locale;
+  final String initialMessage;
   final ClinicMembership? clinic;
   final String? selectedClinicSlug;
   @override
@@ -203,6 +208,7 @@ class _LoaderState extends ConsumerState<_AiLoader> {
     }
     return NativeAiAssistantScreen(
       gateway: gateway!,
+      initialMessage: widget.initialMessage,
       ar: widget.locale == 'ar',
       onReviewBooking: (slug, slotId) => Navigator.of(context).push(
         MaterialPageRoute<void>(

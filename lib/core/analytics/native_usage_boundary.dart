@@ -11,7 +11,12 @@ import 'native_usage_provider.dart';
 import 'usage_navigation_observer.dart';
 
 class NativeUsageBoundary extends ConsumerStatefulWidget {
-  const NativeUsageBoundary({required this.builder, super.key});
+  const NativeUsageBoundary({
+    required this.builder,
+    this.patientLanding = false,
+    super.key,
+  });
+  final bool patientLanding;
   final Widget Function(NavigatorObserver observer) builder;
   @override
   ConsumerState<NativeUsageBoundary> createState() =>
@@ -36,6 +41,7 @@ class _NativeUsageBoundaryState extends ConsumerState<NativeUsageBoundary>
     WidgetsBinding.instance.addObserver(this);
     _observer = UsageNavigationObserver(
       readUsage: () => _usage,
+      landingScreen: widget.patientLanding ? UsageEventScreenEnum.app : null,
       rootScreen: () {
         final identity = ref.read(authIdentityProvider);
         if (identity.isLoading && !identity.hasValue) {

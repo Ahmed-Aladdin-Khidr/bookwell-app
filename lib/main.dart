@@ -1,8 +1,8 @@
+import 'features/home/presentation/native_patient_home.dart';
 import 'core/analytics/native_usage_boundary.dart';
 import 'core/branding/bookwell_brand.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/i18n/app_language.dart';
-import 'features/auth/presentation/native_auth_screen.dart';
 import 'features/notifications/presentation/native_notifications_screen.dart';
 import 'email_identity.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,6 +31,7 @@ class BookwellApp extends ConsumerWidget {
   const BookwellApp({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => NativeUsageBoundary(
+    patientLanding: true,
     builder: (observer) => MaterialApp(
       locale: Locale(ref.watch(appLanguageProvider)),
       supportedLocales: const [Locale('en'), Locale('ar')],
@@ -38,7 +39,7 @@ class BookwellApp extends ConsumerWidget {
       title: 'Bookwell',
       debugShowCheckedModeBanner: false,
       theme: bookwellTheme(),
-      home: const NativeAuthScreen(),
+      home: const NativePatientHome(),
       onGenerateRoute: (settings) {
         if (settings.name != 'notifications' || settings.arguments is! String) {
           return null;
