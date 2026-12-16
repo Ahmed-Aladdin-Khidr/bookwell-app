@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ masks its 288dp splash viewport to a 192dp circle.
+     Keep the complete mark inside a centered 128dp square (diagonal < 192dp).
+     Percentage insets preserve that safe area at every display density. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="27.777778%"
+    android:insetTop="27.777778%"
+    android:insetRight="27.777778%"
+    android:insetBottom="27.777778%">
+    <bitmap
+        android:gravity="fill"
+        android:src="@drawable/bookwell_splash" />
+</inset>
