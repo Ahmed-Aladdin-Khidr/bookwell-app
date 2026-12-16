@@ -17,6 +17,11 @@ void main() {
   testWidgets(
     'one operator-armed production AI source answer through native UI',
     (tester) async {
+      final previousDeviceInput = binding.shouldPropagateDevicePointerEvents;
+      binding.shouldPropagateDevicePointerEvents = true;
+      addTearDown(
+        () => binding.shouldPropagateDevicePointerEvents = previousDeviceInput,
+      );
       app.main();
       Future<void> waitFor(bool Function() ready, Duration duration) async {
         final end = DateTime.now().add(duration);
@@ -50,6 +55,8 @@ void main() {
             u.emailVerified &&
             u.email?.toLowerCase() == 'ahmed3laa3132+bookwellqa@gmail.com';
       }, const Duration(minutes: 10));
+      binding.shouldPropagateDevicePointerEvents =
+          false; // Operator alone arms AI Send.
       final user = FirebaseAuth.instance.currentUser!;
       debugPrint(
         'BOOKWELL_AI_QA_UID:${user.uid}',
