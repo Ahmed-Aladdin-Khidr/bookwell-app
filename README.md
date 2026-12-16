@@ -45,3 +45,9 @@ flutter test
 Android and iOS CI validate the native project. Signed Android publication requires successful checks and current-main verification; stale builds cannot replace the latest public download. Signing secrets never belong in source. Native notification-tap/background acceptance is limited to the supported and actually verified paths; do not claim universal OS delivery.
 
 [Earlier implementation notes](docs/history/README-pre-mvp-20261214.md) are retained as a dated historical snapshot; their old disabled/prototype status and domain references are superseded by this release overview.
+
+## Native AI proposals
+
+Patient accounts, public clinic pages and authorized workspaces include AI entry points. Provider/model/privacy appears before inference; App Check protects AI usage while signup retains the existing email-verification flow without mandatory two-factor enrollment. EN/AR UI labels remain independent of reply language.
+
+Booking, schedule and clinic-link suggestions have editable fields and visible Accept/Reject controls. Accept continues into the maintained booking review, reception view or explicit clipboard copy after fresh checks. AI never confirms a booking or reads patient records. Source answers use exact approved evidence and citations. Hosted access remains gated by backend acceptance and shared provider budgets. Debug attestation is for development and does not establish physical-device integrity.
