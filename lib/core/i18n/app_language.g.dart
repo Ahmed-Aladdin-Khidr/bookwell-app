@@ -40,7 +40,7 @@ final class AppLanguageProvider extends $NotifierProvider<AppLanguage, String> {
   }
 }
 
-String _$appLanguageHash() => r'790d2fec6432b35239c72aeed24b29738e7b98b5';
+String _$appLanguageHash() => r'f3f535565dfe02ef6c4bef5b9d7c6651ead13f6c';
 
 abstract class _$AppLanguage extends $Notifier<String> {
   String build();
