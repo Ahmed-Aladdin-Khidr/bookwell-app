@@ -50,3 +50,6 @@ tools/brand/node_modules/
 # Patrol generated bundle and private local defines.
 test_bundle.dart
 .patrol.env
+
+# Local-only draft SDK verification; production retains reviewed immutable pins.
+pubspec_overrides.yaml
