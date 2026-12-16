@@ -103,24 +103,41 @@ class _AiLoader extends ConsumerStatefulWidget {
 
 class _LoaderState extends ConsumerState<_AiLoader> {
   bool adult = false;
-  Future<HostedAiGateway>? gateway;
+  HostedAiGateway? gateway;
+  bool loading = false, failed = false;
   String t(String en, String ar) => widget.locale == 'ar' ? ar : en;
-  void load() {
-    setState(
-      () => gateway = HostedAiGateway.create(
+  Future<void> load() async {
+    if (loading) return;
+    setState(() {
+      loading = true;
+      failed = false;
+    });
+    try {
+      final next = await HostedAiGateway.create(
         dio: ref.read(clinicApiProvider(widget.uid)).dio,
         readAttestation: AiAppAttestation.token,
         uiLocale: widget.locale,
         role: widget.clinic == null ? 'patient_assistant' : 'clinic_assistant',
         clinicId: widget.clinic?.clinicId,
         selectedClinicSlug: widget.selectedClinicSlug ?? widget.clinic?.slug,
-      ),
-    );
+      );
+      if (!mounted) return;
+      setState(() {
+        gateway = next;
+        loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        failed = true;
+        loading = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (gateway == null) {
+    if (gateway == null && !loading && !failed) {
       return Directionality(
         textDirection: widget.locale == 'ar'
             ? TextDirection.rtl
@@ -162,53 +179,48 @@ class _LoaderState extends ConsumerState<_AiLoader> {
         ),
       );
     }
-    return FutureBuilder<HostedAiGateway>(
-      future: gateway,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Scaffold(
-            appBar: AppBar(),
-            body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  t(
-                    'The assistant is temporarily unavailable. You can still use the booking screens.',
-                    'المساعد غير متاح مؤقتًا. يمكنك استخدام شاشات الحجز.',
-                  ),
-                ),
+    if (failed) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              t(
+                'The assistant is temporarily unavailable. You can still use the booking screens.',
+                'المساعد غير متاح مؤقتًا. يمكنك استخدام شاشات الحجز.',
               ),
-            ),
-          );
-        }
-        if (!snapshot.hasData) {
-          return Scaffold(
-            appBar: AppBar(),
-            body: const Center(child: CircularProgressIndicator()),
-          );
-        }
-        return NativeAiAssistantScreen(
-          gateway: snapshot.data!,
-          ar: widget.locale == 'ar',
-          onReviewBooking: (slug, slotId) => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              settings: const RouteSettings(name: 'booking'),
-              builder: (_) => NativeBookingScreen(slug: slug, slotId: slotId),
             ),
           ),
-          onReviewSchedule: (clinicId, day) {
-            if (widget.clinic?.clinicId != clinicId) return;
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                settings: const RouteSettings(name: 'reception'),
-                builder: (_) => NativeReceptionScreen(
-                  uid: widget.uid,
-                  clinic: widget.clinic!,
-                  initialDay: day,
-                ),
-              ),
-            );
-          },
+        ),
+      );
+    }
+    if (loading || gateway == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    return NativeAiAssistantScreen(
+      gateway: gateway!,
+      ar: widget.locale == 'ar',
+      onReviewBooking: (slug, slotId) => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(name: 'booking'),
+          builder: (_) => NativeBookingScreen(slug: slug, slotId: slotId),
+        ),
+      ),
+      onReviewSchedule: (clinicId, day) {
+        if (widget.clinic?.clinicId != clinicId) return;
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            settings: const RouteSettings(name: 'reception'),
+            builder: (_) => NativeReceptionScreen(
+              uid: widget.uid,
+              clinic: widget.clinic!,
+              initialDay: day,
+            ),
+          ),
         );
       },
     );

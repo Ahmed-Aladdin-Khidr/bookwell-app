@@ -67,6 +67,9 @@ void main() {
       binding.shouldPropagateDevicePointerEvents =
           false; // Operator alone arms AI Send.
       final user = FirebaseAuth.instance.currentUser!;
+      await user.getIdToken(
+        true,
+      ); // Refresh claims after normal email verification.
       debugPrint(
         'BOOKWELL_AI_QA_UID:${user.uid}',
       ); // Synthetic account ID, no credential.
@@ -78,6 +81,11 @@ void main() {
       );
       if (container.read(appLanguageProvider) != 'en') {
         container.read(appLanguageProvider.notifier).toggle();
+      }
+      await tester.pump(const Duration(milliseconds: 500));
+      final skipGuide = find.text('Skip guide');
+      if (skipGuide.evaluate().isNotEmpty) {
+        await tester.tap(skipGuide);
       }
       await tester.pumpAndSettle();
       final open = find.byKey(const Key('open-ai-assistant')).first;
