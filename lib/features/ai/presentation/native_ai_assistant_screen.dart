@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart' show Bidi;
 import 'native_ai_clinic_link_proposal.dart';
 import 'package:flutter/services.dart';
 import 'native_ai_schedule_proposal.dart';
@@ -364,9 +365,20 @@ class _ScreenState extends State<NativeAiAssistantScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                title,
+                textDirection: Bidi.detectRtlDirectionality(title)
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const SizedBox(height: 8),
-              Text(text),
+              Text(
+                text,
+                textDirection: Bidi.detectRtlDirectionality(text)
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+              ),
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => launchUrl(
