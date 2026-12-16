@@ -79,4 +79,43 @@ void main() {
       );
     },
   );
+  test(
+    'ad click IDs preserve EN/AR clinic landing but never enter copied links or route telemetry',
+    () {
+      for (final ar in [false, true]) {
+        for (final key in [
+          'fbclid',
+          'gclid',
+          'dclid',
+          'msclkid',
+          'ttclid',
+          'igshid',
+        ]) {
+          final raw =
+              'https://bookwell.aladdinpop.com/${ar ? 'ar/' : ''}go/$slug/?$key=${'x' * 120}&utm_source=facebook';
+          final target = ClinicCampaignTarget.tryParse(raw)!;
+          expect(target.slug, slug);
+          expect(target.language, ar ? 'ar' : 'en');
+          expect(target.uri.query, isEmpty);
+          final cold = initialClinicCampaignRoutes(
+                raw,
+                (_) => const SizedBox(),
+              ),
+              warm = clinicCampaignRoute(raw)!;
+          for (final route in [cold.last, warm]) {
+            expect(route.settings.name, 'clinic');
+            expect(route.settings.arguments, isNull);
+          }
+        }
+      }
+      expect(
+        ClinicCampaignTarget.tryParse('/go/$slug/?fbclid=${'x' * 513}'),
+        isNull,
+      );
+      expect(
+        ClinicCampaignTarget.tryParse('/go/$slug/?fbclid=a&fbclid=b'),
+        isNull,
+      );
+    },
+  );
 }
