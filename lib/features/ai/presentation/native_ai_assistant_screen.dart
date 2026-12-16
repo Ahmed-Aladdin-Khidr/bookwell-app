@@ -206,6 +206,40 @@ class _ScreenState extends State<NativeAiAssistantScreen> {
                     ExpansionTile(
                       tilePadding: EdgeInsets.zero,
                       title: Text(
+                        t(
+                          'Private assistant or feedback?',
+                          'مساعد خاص أو اقتراح للتحسين؟',
+                        ),
+                      ),
+                      children: [
+                        Text(
+                          t(
+                            'Clinic owner? Contact Ahmed to discuss a private AI assistant or supporting its development. This app currently uses the disclosed cloud providers; private hosting is a separate project. Ideas or bugs? Get in touch—your feedback helps improve Bookwell.',
+                            'هل تدير عيادة؟ تواصل مع أحمد لمناقشة مساعد ذكاء اصطناعي خاص أو دعم تطويره. يستخدم هذا التطبيق حاليًا المزوّدين السحابيين الموضّحين؛ والاستضافة الخاصة مشروع مستقل. لديك فكرة أو بلاغ عن خلل؟ يسعدنا تواصلك لتحسين Bookwell.',
+                          ),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        TextButton(
+                          onPressed: () => launchUrl(
+                            Uri.parse(
+                              widget.ar
+                                  ? 'https://aladdinpop.com/ar/contact/'
+                                  : 'https://aladdinpop.com/contact/',
+                            ),
+                            mode: LaunchMode.externalApplication,
+                          ),
+                          child: Text(
+                            t(
+                              'Contact Ahmed / support development',
+                              'تواصل مع أحمد / ادعم التطوير',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    ExpansionTile(
+                      tilePadding: EdgeInsets.zero,
+                      title: Text(
                         t('Provider and privacy', 'المزود والخصوصية'),
                       ),
                       children: [
