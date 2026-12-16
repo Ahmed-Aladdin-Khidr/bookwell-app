@@ -1,3 +1,4 @@
+import 'features/directory/presentation/native_clinic_campaign_entry.dart';
 import 'core/analytics/native_usage_boundary.dart';
 import 'core/branding/bookwell_brand.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -39,7 +40,13 @@ class BookwellApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: bookwellTheme(),
       home: const NativeAuthScreen(),
+      onGenerateInitialRoutes: (initialRoute) => initialClinicCampaignRoutes(
+        initialRoute,
+        (_) => const NativeAuthScreen(),
+      ),
       onGenerateRoute: (settings) {
+        final campaignRoute = clinicCampaignRoute(settings.name);
+        if (campaignRoute != null) return campaignRoute;
         if (settings.name != 'notifications' || settings.arguments is! String) {
           return null;
         }
