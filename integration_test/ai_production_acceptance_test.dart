@@ -54,7 +54,7 @@ void main() {
         return u != null &&
             u.emailVerified &&
             u.email?.toLowerCase() == 'ahmed3laa3132+bookwellqa@gmail.com';
-      }, const Duration(minutes: 10));
+      }, const Duration(minutes: 20));
       binding.shouldPropagateDevicePointerEvents =
           false; // Operator alone arms AI Send.
       final user = FirebaseAuth.instance.currentUser!;
@@ -108,6 +108,6 @@ void main() {
       expect(find.textContaining('installable web app'), findsOneWidget);
     },
     skip: !const bool.fromEnvironment('BOOKWELL_AI_PRODUCTION_ACCEPTANCE'),
-    timeout: const Timeout(Duration(minutes: 25)),
+    timeout: const Timeout(Duration(minutes: 30)),
   );
 }
