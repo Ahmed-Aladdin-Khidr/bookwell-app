@@ -1,3 +1,4 @@
+import '../../ai/presentation/native_ai_entry.dart';
 import '../../push/data/push_providers.dart';
 import '../../guide/presentation/native_workspace_guide.dart';
 import '../../notifications/presentation/native_notification_action.dart';
@@ -175,6 +176,7 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
           appBar: AppBar(
             title: const BookwellBrand(),
             actions: [
+              const NativeAiAction(),
               const NativeGuideTarget(
                 target: 'notifications',
                 child: NativeNotificationAction(),
@@ -319,6 +321,7 @@ class _NativeAuthScreenState extends ConsumerState<NativeAuthScreen> {
                 'أكّد بريدك الإلكتروني قبل فتح مساحة عمل العيادة.',
               ),
       ),
+      if(user.verified) const NativeAiAction(compact:false),
       if (user.verified)
         NativeProfilePanel(key: ValueKey(user.uid), uid: user.uid),
       if (!user.verified) ...[

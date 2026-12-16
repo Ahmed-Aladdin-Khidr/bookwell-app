@@ -51,6 +51,10 @@ tools/brand/node_modules/
 test_bundle.dart
 .patrol.env
 
+# Local-only draft SDK verification; production retains reviewed immutable pins.
+pubspec_overrides.yaml
+
+# Local design-review captures; production UI acceptance receipts live outside the app.
 # Android Kotlin incremental compiler cache.
 /android/.kotlin/
 

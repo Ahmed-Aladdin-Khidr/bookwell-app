@@ -1,3 +1,4 @@
+import '../../ai/presentation/native_ai_entry.dart';
 import '../../queue/presentation/native_staff_queue_screen.dart';
 import '../../reception/presentation/native_reception_screen.dart';
 import '../../availability/presentation/native_availability_screen.dart';
@@ -159,6 +160,9 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
                           },
                   ),
                   Text(clinic.timezone, textDirection: TextDirection.ltr),
+                  if (clinic.isOwner ||
+                      clinic.role != ClinicMembershipRoleEnum.patient)
+                    NativeAiAction(clinic: clinic,compact:false),
                   if (clinic.isOwner ||
                       clinic.role != ClinicMembershipRoleEnum.patient)
                     OutlinedButton(

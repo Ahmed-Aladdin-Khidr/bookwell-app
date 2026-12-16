@@ -1,3 +1,4 @@
+import '../../ai/presentation/native_ai_entry.dart';
 import '../../queue/presentation/native_queue_screen.dart';
 import '../../availability/presentation/native_availability_screen.dart';
 import '../../../core/analytics/native_usage_actions.dart';
@@ -69,7 +70,11 @@ class _NativeDirectoryScreenState extends ConsumerState<NativeDirectoryScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: const BookwellBrand(),
-          actions: const [UsageLanguageAction(), UsagePrivacyAction()],
+          actions: const [
+            NativeAiAction(),
+            UsageLanguageAction(),
+            UsagePrivacyAction(),
+          ],
         ),
         body: SafeArea(
           child: Center(
@@ -249,7 +254,11 @@ class NativePublicClinicScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const BookwellBrand(),
-          actions: const [UsageLanguageAction(), UsagePrivacyAction()],
+          actions: [
+            NativeAiAction(selectedClinicSlug: slug),
+            const UsageLanguageAction(),
+            const UsagePrivacyAction(),
+          ],
         ),
         body: SafeArea(
           child: Center(

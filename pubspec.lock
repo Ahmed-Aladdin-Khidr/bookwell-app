@@ -53,11 +53,11 @@ packages:
     dependency: "direct main"
     description:
       path: "clients/dart"
-      ref: "83835e93308de727a64a936a1c8b60310001c472"
-      resolved-ref: "83835e93308de727a64a936a1c8b60310001c472"
+      ref: "5c901bd6a3d1d3220500cf4baf574198f3b64b8b"
+      resolved-ref: "5c901bd6a3d1d3220500cf4baf574198f3b64b8b"
       url: "https://github.com/Ahmed-Aladdin-Khidr/bookwell-sdk.git"
     source: git
-    version: "0.15.1"
+    version: "0.18.0"
   boolean_selector:
     dependency: transitive
     description:
@@ -266,6 +266,30 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.1"
+  firebase_app_check:
+    dependency: "direct main"
+    description:
+      name: firebase_app_check
+      sha256: "224ace3355e6d1601b4f385cc115f56cca91b75c2b53438ed34d36d8d6d72742"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.2"
+  firebase_app_check_platform_interface:
+    dependency: transitive
+    description:
+      name: firebase_app_check_platform_interface
+      sha256: "265969f3521eaf004742d741d3c7fca586b164ce06afbe8e9cf49607f5cc6d2b"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.3+5"
+  firebase_app_check_web:
+    dependency: transitive
+    description:
+      name: firebase_app_check_web
+      sha256: b0db9d1da395db028a877d05aa946959b8244cdbb8f9b590e9df6d5123a365bf
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.3+5"
   firebase_auth:
     dependency: "direct main"
     description:

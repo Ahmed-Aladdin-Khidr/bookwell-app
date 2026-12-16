@@ -21,9 +21,11 @@ class NativeReceptionScreen extends ConsumerStatefulWidget {
   const NativeReceptionScreen({
     required this.uid,
     required this.clinic,
+    this.initialDay,
     super.key,
   });
   final String uid;
+  final String? initialDay;
   final ClinicMembership clinic;
   @override
   ConsumerState<NativeReceptionScreen> createState() =>
@@ -31,7 +33,8 @@ class NativeReceptionScreen extends ConsumerStatefulWidget {
 }
 
 class _NativeReceptionScreenState extends ConsumerState<NativeReceptionScreen> {
-  late String _day = currentClinicDay(widget.clinic.timezone);
+  late String _day =
+      widget.initialDay ?? currentClinicDay(widget.clinic.timezone);
   String t(String en, String ar) =>
       ref.read(appLanguageProvider) == 'ar' ? ar : en;
   Future<void> _chooseDay() async {
