@@ -1,19 +1,10 @@
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../app_policy.dart';
+import '../data/clinic_campaign_link.dart';
 
-Uri clinicPublicLink(String slug, {required bool arabic}) {
-  if (!RegExp(
-    r'^clinic-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
-  ).hasMatch(slug)) {
-    throw const FormatException('invalid_clinic');
-  }
-  return Uri.https(
-    AppPolicy.host,
-    '${arabic ? '/ar/app/' : '/app/'}clinics/$slug/',
-  );
-}
+Uri clinicPublicLink(String slug, {required bool arabic}) =>
+    ClinicCampaignTarget.forClinic(slug, arabic: arabic).uri;
 
 /// Copies a public destination only after a fresh published-profile read. This
 /// does not send a message, publish a campaign or promise campaign attribution.
