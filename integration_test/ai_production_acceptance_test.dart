@@ -14,6 +14,15 @@ import 'package:integration_test/integration_test.dart';
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+  binding.allTestsPassed.future.then((passed) {
+    if (const bool.fromEnvironment('BOOKWELL_AI_PRODUCTION_ACCEPTANCE')) {
+      debugPrint(
+        passed
+            ? 'BOOKWELL_AI_ACCEPTANCE_PASSED'
+            : 'BOOKWELL_AI_ACCEPTANCE_FAILED',
+      );
+    }
+  });
   testWidgets(
     'one operator-armed production AI source answer through native UI',
     (tester) async {
