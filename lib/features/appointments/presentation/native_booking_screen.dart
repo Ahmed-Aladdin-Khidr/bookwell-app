@@ -1,3 +1,4 @@
+import '../../patient_contact/domain/patient_contact.dart';
 import '../data/action_outcome.dart';
 import 'appointment_status.dart';
 import 'dart:convert';
@@ -22,9 +23,13 @@ class NativeBookingScreen extends ConsumerWidget {
   const NativeBookingScreen({
     required this.slug,
     required this.slotId,
+    this.contact,
+    this.contactOwnerUid,
     super.key,
   });
   final String slug, slotId;
+  final PatientContactDraft? contact;
+  final String? contactOwnerUid;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final identity = ref.watch(authIdentityProvider),
@@ -91,6 +96,7 @@ class NativeBookingScreen extends ConsumerWidget {
                   ? NativeBookingForm(
                       key: ValueKey('${user!.uid}:$slug:$slotId'),
                       uid: user.uid,
+                      contact: contactOwnerUid == user.uid ? contact : null,
                       profile: account!.asData!.value.user,
                       preview: preview!.asData!.value,
                     )
@@ -108,9 +114,11 @@ class NativeBookingForm extends ConsumerStatefulWidget {
     required this.uid,
     required this.profile,
     required this.preview,
+    this.contact,
     super.key,
   });
   final String uid;
+  final PatientContactDraft? contact;
   final User profile;
   final BookingPreview preview;
   @override
@@ -119,9 +127,11 @@ class NativeBookingForm extends ConsumerStatefulWidget {
 
 class _NativeBookingFormState extends ConsumerState<NativeBookingForm> {
   late final TextEditingController _name = TextEditingController(
-        text: widget.profile.name,
+        text: widget.contact?.name ?? widget.profile.name,
       ),
-      _phone = TextEditingController(text: widget.profile.phone);
+      _phone = TextEditingController(
+        text: widget.contact?.phone ?? widget.profile.phone,
+      );
   late User _profile = widget.profile;
   late final String _requestId = base64UrlEncode(
     List.generate(24, (_) => Random.secure().nextInt(256)),
@@ -147,15 +157,15 @@ class _NativeBookingFormState extends ConsumerState<NativeBookingForm> {
       UsageEventScreenEnum.booking,
       UsageEventActionEnum.bookAppointment,
     );
-    if (!_consent ||
-        _name.text.trim().isEmpty ||
-        _name.text.trim().length > 100 ||
-        _phone.text.trim().length > 30 ||
-        !RegExp(r'^[0-9+() .-]*$').hasMatch(_phone.text.trim())) {
+    final checked = patientContact(name: _name.text, phone: _phone.text);
+    if (!_consent || checked.contact == null) {
       setState(() => _failure = 'validation');
       finish(UsageEventOutcomeEnum.validation);
       return;
     }
+    final contact = checked.contact!;
+    _name.text = contact.name;
+    _phone.text = contact.phone;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _busy = true;
@@ -188,6 +198,8 @@ class _NativeBookingFormState extends ConsumerState<NativeBookingForm> {
         appointmentCreate: AppointmentCreate(
           slotId: widget.preview.slot.id,
           confirmClinicAccess: true,
+          patientName: contact.name,
+          patientPhone: contact.phone,
           requestId: _requestId,
         ),
         cancelToken: cancel,
@@ -282,7 +294,10 @@ class _NativeBookingFormState extends ConsumerState<NativeBookingForm> {
             textDirection: TextDirection.ltr,
             maxLength: 30,
             decoration: InputDecoration(
-              labelText: t('Phone (optional)', 'الهاتف (اختياري)'),
+              labelText: t(
+                'Phone with country code (required)',
+                'الهاتف برمز الدولة (مطلوب)',
+              ),
             ),
             onChanged: (_) => setState(() {
               _consent = false;
@@ -302,8 +317,8 @@ class _NativeBookingFormState extends ConsumerState<NativeBookingForm> {
                 : (value) => setState(() => _consent = value == true),
             title: Text(
               t(
-                'I agree to share my profile name, sign-in email and optional phone number with this clinic to manage my appointment.',
-                'أوافق على مشاركة اسمي وبريد تسجيل الدخول ورقم هاتفي الاختياري مع هذه العيادة لإدارة موعدي.',
+                'I agree to share my reviewed name, sign-in email and phone number with this clinic to manage my appointment.',
+                'أوافق على مشاركة اسمي وبريد تسجيل الدخول ورقم هاتفي مع هذه العيادة لإدارة موعدي.',
               ),
             ),
           ),

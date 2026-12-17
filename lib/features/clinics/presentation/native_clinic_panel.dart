@@ -1,6 +1,5 @@
+import '../../office/presentation/native_office_screen.dart';
 import '../../ai/presentation/native_ai_entry.dart';
-import '../../queue/presentation/native_staff_queue_screen.dart';
-import '../../reception/presentation/native_reception_screen.dart';
 import '../../availability/presentation/native_availability_screen.dart';
 import '../../../core/analytics/native_usage_actions.dart';
 import '../../directory/presentation/native_publication_screen.dart';
@@ -150,8 +149,8 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
                               'ممارس صحي',
                             ),
                             ClinicMembershipRoleEnum.receptionist => text(
-                              'Receptionist',
-                              'موظف الاستقبال',
+                              'Office assistant',
+                              'مساعد مكتب العيادة',
                             ),
                             ClinicMembershipRoleEnum.patient => text(
                               'Patient',
@@ -162,7 +161,7 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
                   Text(clinic.timezone, textDirection: TextDirection.ltr),
                   if (clinic.isOwner ||
                       clinic.role != ClinicMembershipRoleEnum.patient)
-                    NativeAiAction(clinic: clinic,compact:false),
+                    NativeAiAction(clinic: clinic, compact: false),
                   if (clinic.isOwner ||
                       clinic.role != ClinicMembershipRoleEnum.patient)
                     OutlinedButton(
@@ -184,7 +183,7 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           settings: const RouteSettings(name: 'reception'),
-                          builder: (_) => NativeReceptionScreen(
+                          builder: (_) => NativeOfficeScreen(
                             uid: widget.uid,
                             clinic: clinic,
                           ),
@@ -200,7 +199,8 @@ class _NativeClinicPanelState extends ConsumerState<NativeClinicPanel> {
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
                           settings: const RouteSettings(name: 'staff_queue'),
-                          builder: (_) => NativeStaffQueueScreen(
+                          builder: (_) => NativeOfficeScreen(
+                            queueFirst: true,
                             uid: widget.uid,
                             clinic: clinic,
                           ),

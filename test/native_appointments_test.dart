@@ -36,7 +36,7 @@ class AppointmentAdapter implements HttpClientAdapter {
     'id': 1,
     'name': 'Synthetic patient',
     'email': 'synthetic@example.invalid',
-    'phone': '',
+    'phone': '+12025550100',
     'language': 'en',
   };
   Map<String, dynamic> get clinic => {
@@ -300,6 +300,8 @@ void main() {
       expect(adapter.bookings[0], adapter.bookings[1]);
       expect(adapter.bookings[0].keys.toSet(), {
         'slotId',
+        'patientName',
+        'patientPhone',
         'confirmClinicAccess',
         'requestId',
       });

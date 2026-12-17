@@ -299,7 +299,10 @@ class _NativeTeamScreenState extends ConsumerState<NativeTeamScreen> {
                                     ? text('Owner', 'المالك')
                                     : member.role ==
                                           StaffMemberRoleEnum.receptionist
-                                    ? text('Receptionist', 'موظف الاستقبال')
+                                    ? text(
+                                        'Office assistant',
+                                        'مساعد مكتب العيادة',
+                                      )
                                     : text('Practitioner', 'ممارس صحي'),
                               ),
                               if (!member.isOwner)
@@ -395,7 +398,10 @@ class _NativeTeamScreenState extends ConsumerState<NativeTeamScreen> {
                               DropdownMenuItem(
                                 value: InvitationCreateRoleEnum.receptionist,
                                 child: Text(
-                                  text('Receptionist', 'موظف الاستقبال'),
+                                  text(
+                                    'Office assistant',
+                                    'مساعد مكتب العيادة',
+                                  ),
                                 ),
                               ),
                             ],
@@ -476,7 +482,10 @@ class _NativeTeamScreenState extends ConsumerState<NativeTeamScreen> {
                                 invitation.role ==
                                         StaffInvitationRoleEnum.practitioner
                                     ? text('Practitioner', 'ممارس صحي')
-                                    : text('Receptionist', 'موظف الاستقبال'),
+                                    : text(
+                                        'Office assistant',
+                                        'مساعد مكتب العيادة',
+                                      ),
                               ),
                               Text(switch (invitation.status) {
                                 StaffInvitationStatusEnum.pending => text(

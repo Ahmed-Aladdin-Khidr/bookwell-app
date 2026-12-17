@@ -102,7 +102,7 @@ class QueueAdapter extends AppointmentAdapter {
       }
     } else {
       final expected = path.endsWith('/check-in')
-          ? {'confirmPresent': true}
+          ? {'confirmPresent': true, 'patientPhone': '+20123456789'}
           : path.endsWith('/start')
           ? {'confirmStart': true}
           : {'confirmComplete': true};
@@ -265,9 +265,17 @@ void main() {
       await tap(tester, find.text('Confirm'));
       expect(adapter.writes, isEmpty);
       expect(
-        find.text('Verify physical presence before confirming.'),
+        find.text(
+          'Enter the matching patient phone and verify physical presence.',
+        ),
         findsOneWidget,
       );
+      await tester.enterText(
+        find.byKey(const Key("queue-contact-phone")),
+        "+٢٠١٢٣٤٥٦٧٨٩",
+      );
+      tester.testTextInput.hide();
+      await settle(tester);
       await tap(tester, find.byType(CheckboxListTile));
       await tap(tester, find.text('Confirm'));
       expect(adapter.status, 'checked_in');

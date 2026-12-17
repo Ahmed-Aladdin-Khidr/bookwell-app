@@ -1,3 +1,4 @@
+import '../../patient_contact/domain/patient_contact.dart';
 import '../../notifications/presentation/native_notification_action.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,9 +20,30 @@ class NativePatientHome extends ConsumerStatefulWidget {
 
 class _HomeState extends ConsumerState<NativePatientHome> {
   final request = TextEditingController();
+  final name = TextEditingController(), phone = TextEditingController();
+  bool invalidContact = false;
+  String? _draftOwner;
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(authIdentityProvider, (_, next) {
+      if (next.isLoading) return;
+      final uid = next.asData?.value?.uid;
+      if (_draftOwner != null && uid != _draftOwner) {
+        request.clear();
+        name.clear();
+        phone.clear();
+        if (mounted) setState(() => invalidContact = false);
+      }
+      _draftOwner = uid;
+    }, fireImmediately: true);
+  }
+
   @override
   void dispose() {
     request.dispose();
+    name.dispose();
+    phone.dispose();
     super.dispose();
   }
 
@@ -80,10 +102,10 @@ class _HomeState extends ConsumerState<NativePatientHome> {
                       const SizedBox(height: 12),
                       Text(
                         t(
-                          'A little help.\nAn easier booking.',
-                          'مساعدة بسيطة.\nوحجز أسهل.',
+                          'Book with AI.\nStay in control.',
+                          'احجز بمساعدة AI.\nالقرار لك.',
                         ),
-                        style: Theme.of(context).textTheme.headlineLarge
+                        style: Theme.of(context).textTheme.headlineMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 12),
@@ -93,7 +115,7 @@ class _HomeState extends ConsumerState<NativePatientHome> {
                           'أخبرنا بما تحتاجه. راجع الخيارات، ثم أكّد موعدك.',
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 12),
                       Card(
                         child: Padding(
                           padding: const EdgeInsets.all(20),
@@ -126,7 +148,7 @@ class _HomeState extends ConsumerState<NativePatientHome> {
                               TextField(
                                 key: const Key('patient-booking-request'),
                                 controller: request,
-                                minLines: 2,
+                                minLines: 1,
                                 maxLines: 3,
                                 maxLength: 500,
                                 decoration: InputDecoration(
@@ -143,28 +165,81 @@ class _HomeState extends ConsumerState<NativePatientHome> {
                                 ),
                               ),
                               const SizedBox(height: 12),
+                              TextField(
+                                key: const Key('patient-contact-name'),
+                                controller: name,
+                                autofillHints: const [AutofillHints.name],
+                                maxLength: 100,
+                                decoration: InputDecoration(
+                                  labelText: t(
+                                    'Your name (required)',
+                                    'اسمك (مطلوب)',
+                                  ),
+                                  counterText: '',
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              TextField(
+                                key: const Key('patient-contact-phone'),
+                                controller: phone,
+                                keyboardType: TextInputType.phone,
+                                textDirection: TextDirection.ltr,
+                                autofillHints: const [
+                                  AutofillHints.telephoneNumber,
+                                ],
+                                decoration: InputDecoration(
+                                  labelText: t(
+                                    'Phone with country code (required)',
+                                    'الهاتف برمز الدولة (مطلوب)',
+                                  ),
+                                  hintText: '+12025550100',
+                                ),
+                              ),
+                              if (invalidContact)
+                                Text(
+                                  t(
+                                    'Enter your name and a phone number with country code.',
+                                    'أدخل اسمك ورقم هاتفك برمز الدولة.',
+                                  ),
+                                  key: const Key('patient-contact-error'),
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
+                                ),
+                              const SizedBox(height: 12),
                               FilledButton.icon(
                                 key: const Key('open-ai-assistant'),
                                 icon: const Icon(Icons.arrow_forward),
                                 label: Text(
                                   t('Ask Bookwell AI', 'اسأل مساعد Bookwell'),
                                 ),
-                                onPressed: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    settings: const RouteSettings(
-                                      name: 'ai_assistant',
+                                onPressed: () {
+                                  final checked = patientContact(
+                                    name: name.text,
+                                    phone: phone.text,
+                                  );
+                                  if (checked.contact == null) {
+                                    setState(() => invalidContact = true);
+                                    return;
+                                  }
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      settings: const RouteSettings(
+                                        name: 'ai_assistant',
+                                      ),
+                                      builder: (_) => NativePatientAiEntry(
+                                        initialMessage: request.text.trim(),
+                                        contact: checked.contact!,
+                                      ),
                                     ),
-                                    builder: (_) => NativePatientAiEntry(
-                                      initialMessage: request.text.trim(),
-                                    ),
-                                  ),
-                                ),
+                                  );
+                                },
                               ),
                               const SizedBox(height: 10),
                               Text(
                                 t(
-                                  'You review every suggestion. Provider and privacy details appear before sending. Keep health and contact details out of your request.',
-                                  'تراجع كل اقتراح بنفسك. تظهر معلومات المزوّد والخصوصية قبل الإرسال. لا تكتب معلومات صحية أو بيانات اتصال.',
+                                  'Your contact fields stay private for booking; they are not sent to the AI provider. Provider and privacy details appear before Send. Keep health and contact details out of your message.',
+                                  'تبقى حقول الاتصال خاصة للحجز ولا تُرسل لمزوّد الذكاء الاصطناعي. تظهر معلومات المزوّد والخصوصية قبل الإرسال. لا تكتب معلومات صحية أو بيانات اتصال في رسالتك.',
                                 ),
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
@@ -199,14 +274,35 @@ class _HomeState extends ConsumerState<NativePatientHome> {
   }
 }
 
-class NativePatientAiEntry extends ConsumerWidget {
-  const NativePatientAiEntry({super.key, required this.initialMessage});
+class NativePatientAiEntry extends ConsumerStatefulWidget {
+  const NativePatientAiEntry({
+    super.key,
+    required this.initialMessage,
+    required this.contact,
+  });
+  final PatientContactDraft contact;
   final String initialMessage;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final identity = ref.watch(authIdentityProvider).asData?.value;
+  ConsumerState<NativePatientAiEntry> createState() => _PatientAiEntryState();
+}
+
+class _PatientAiEntryState extends ConsumerState<NativePatientAiEntry> {
+  String? boundUid;
+  bool discarded = false;
+  @override
+  Widget build(BuildContext context) {
+    final auth = ref.watch(authIdentityProvider);
+    final identity = auth.asData?.value;
+    if (!auth.isLoading && boundUid != null && identity?.uid != boundUid) {
+      discarded = true;
+    }
     if (identity?.verified == true) {
-      return NativeAiEntry(uid: identity!.uid, initialMessage: initialMessage);
+      boundUid ??= identity!.uid;
+      return NativeAiEntry(
+        uid: identity!.uid,
+        initialMessage: discarded ? '' : widget.initialMessage,
+        contact: discarded ? null : widget.contact,
+      );
     }
     return const NativeAuthScreen(patientAccess: true);
   }

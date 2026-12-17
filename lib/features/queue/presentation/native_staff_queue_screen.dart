@@ -1,3 +1,4 @@
+import '../../patient_contact/domain/patient_contact.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -124,6 +125,7 @@ class _StaffSessionState extends ConsumerState<_StaffSession> {
   ) async {
     if (_busy || poller.value.busy || poller.value.failure != null) return;
     var present = false, validation = false;
+    var deskPhone = "";
     final approved = await showDialog<bool>(
       context: context,
       builder: (context) => _ConfirmationAuthority(
@@ -157,6 +159,19 @@ class _StaffSessionState extends ConsumerState<_StaffSession> {
                           ),
                   ),
                   if (action == ClinicalAction.checkIn)
+                    TextField(
+                      key: const Key('queue-contact-phone'),
+                      keyboardType: TextInputType.phone,
+                      textDirection: TextDirection.ltr,
+                      onChanged: (value) => deskPhone = value,
+                      decoration: InputDecoration(
+                        labelText: t(
+                          'Patient phone with country code',
+                          'هاتف المريض برمز الدولة',
+                        ),
+                      ),
+                    ),
+                  if (action == ClinicalAction.checkIn)
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
@@ -173,8 +188,8 @@ class _StaffSessionState extends ConsumerState<_StaffSession> {
                   if (validation)
                     Text(
                       t(
-                        'Verify physical presence before confirming.',
-                        'تحقق من الحضور الفعلي قبل التأكيد.',
+                        'Enter the matching patient phone and verify physical presence.',
+                        'أدخل هاتف المريض المطابق وتحقق من حضوره الفعلي.',
                       ),
                     ),
                 ],
@@ -187,7 +202,11 @@ class _StaffSessionState extends ConsumerState<_StaffSession> {
               ),
               FilledButton(
                 onPressed: () {
-                  if (action == ClinicalAction.checkIn && !present) {
+                  if (action == ClinicalAction.checkIn &&
+                      (!present ||
+                          normalizeContactPhone(deskPhone) == null ||
+                          normalizeContactPhone(deskPhone) !=
+                              normalizeContactPhone(row.patient.phone))) {
                     startNativeAction(
                       ref,
                       UsageEventScreenEnum.queue,
@@ -245,7 +264,10 @@ class _StaffSessionState extends ConsumerState<_StaffSession> {
           (await client.getReceptionApi().confirmAppointmentCheckIn(
             clinicId: clinicId,
             appointmentId: id,
-            checkInConfirmation: CheckInConfirmation(confirmPresent: true),
+            checkInConfirmation: CheckInConfirmation(
+              confirmPresent: true,
+              patientPhone: normalizeContactPhone(deskPhone)!,
+            ),
             cancelToken: cancel,
           )).data,
         ClinicalAction.start =>

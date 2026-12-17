@@ -272,7 +272,7 @@ void main() {
   ) async {
     await mount(tester, TeamAdapter(), language: 'ar');
     expect(find.text('فريق العيادة'), findsOneWidget);
-    expect(find.text('موظف الاستقبال'), findsWidgets);
+    expect(find.text('مساعد مكتب العيادة'), findsWidgets);
     expect(find.text('إنشاء دعوة'), findsOneWidget);
     expect(
       Directionality.of(tester.element(find.text('فريق العيادة'))),

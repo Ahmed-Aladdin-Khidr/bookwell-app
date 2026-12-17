@@ -1,3 +1,4 @@
+import 'package:bookwell/features/patient_contact/domain/patient_contact.dart';
 import 'dart:async';
 import 'package:bookwell_sdk/bookwell_sdk.dart' as sdk;
 import 'package:bookwell/features/profile/data/account_provider.dart';
@@ -55,7 +56,7 @@ void main() {
                 'synthetic',
               ).overrideWith((ref) async => syntheticAccount()),
             ],
-            child: const MaterialApp(home: NativeAiEntry(uid: 'synthetic')),
+            child: const MaterialApp(home: NativeAiEntry(uid: 'synthetic',contact:PatientContactDraft(name:'Synthetic Patient',phone:'+12025550100'))),
           ),
         );
         await tester.pumpAndSettle();
@@ -95,7 +96,7 @@ void main() {
             clinicApiProvider('synthetic').overrideWith((ref) => client),
             accountProvider('synthetic').overrideWith((ref) => session.future),
           ],
-          child: const MaterialApp(home: NativeAiEntry(uid: 'synthetic')),
+          child: const MaterialApp(home: NativeAiEntry(uid: 'synthetic',contact:PatientContactDraft(name:'Synthetic Patient',phone:'+12025550100'))),
         ),
       );
       await tester.pumpAndSettle();

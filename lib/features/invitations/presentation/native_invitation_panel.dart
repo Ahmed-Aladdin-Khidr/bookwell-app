@@ -108,7 +108,10 @@ class _NativeInvitationPanelState extends ConsumerState<NativeInvitationPanel> {
                 Text(
                   preview.role == InvitationPreviewRoleEnum.practitioner
                       ? text('Role: Practitioner', 'الدور: ممارس صحي')
-                      : text('Role: Receptionist', 'الدور: موظف الاستقبال'),
+                      : text(
+                          'Role: Office assistant',
+                          'الدور: مساعد مكتب العيادة',
+                        ),
                 ),
                 Text(
                   '${text('Expires', 'تنتهي')}: ${MaterialLocalizations.of(context).formatMediumDate(DateTime.fromMillisecondsSinceEpoch(preview.expiresAt))} ${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(preview.expiresAt)))}',
