@@ -1,3 +1,4 @@
+import '../../office/presentation/native_office_screen.dart';
 import '../../video/presentation/native_video_screen.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +8,6 @@ import '../../auth/data/auth_providers.dart';
 import '../../availability/presentation/slot_card.dart';
 import '../../appointments/presentation/appointment_status.dart';
 import '../../queue/presentation/native_queue_screen.dart';
-import '../../queue/presentation/native_staff_queue_screen.dart';
 import '../data/notification_providers.dart';
 import 'notification_copy.dart';
 import 'notification_scaffold.dart';
@@ -147,7 +147,8 @@ class NativeNotificationContextScreen extends ConsumerWidget {
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         settings: const RouteSettings(name: 'staff_queue'),
-                        builder: (_) => NativeStaffQueueScreen(
+                        builder: (_) => NativeOfficeScreen(
+                          queueFirst: true,
                           uid: uid,
                           clinic: data!.clinic!,
                         ),

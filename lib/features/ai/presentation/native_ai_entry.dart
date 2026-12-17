@@ -1,3 +1,6 @@
+import '../../office/presentation/native_office_screen.dart';
+import '../../patient_contact/domain/patient_contact.dart';
+import '../../patient_contact/presentation/private_contact_gate.dart';
 import '../../profile/data/account_provider.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
 import 'package:flutter/material.dart';
@@ -6,7 +9,6 @@ import '../../../core/i18n/app_language.dart';
 import '../../../core/network/api_providers.dart';
 import '../../auth/data/auth_providers.dart';
 import '../../appointments/presentation/native_booking_screen.dart';
-import '../../reception/presentation/native_reception_screen.dart';
 import '../data/app_attestation.dart';
 import '../data/hosted_ai_gateway.dart';
 import 'native_ai_assistant_screen.dart';
@@ -56,11 +58,13 @@ class NativeAiEntry extends ConsumerWidget {
     super.key,
     required this.uid,
     this.initialMessage = '',
+    this.contact,
     this.selectedClinicSlug,
     this.clinic,
   });
   final String uid;
   final String initialMessage;
+  final PatientContactDraft? contact;
   final String? selectedClinicSlug;
   final ClinicMembership? clinic;
   @override
@@ -79,7 +83,22 @@ class NativeAiEntry extends ConsumerWidget {
         ),
       );
     }
+    if (clinic == null && contact == null) {
+      return PrivateContactGate(
+        key: ValueKey('$uid:$locale:contact'),
+        ar: locale == 'ar',
+        builder: (draft) => _AiLoader(
+          key: ValueKey('$uid:$locale'),
+          uid: uid,
+          locale: locale,
+          contact: draft,
+          initialMessage: initialMessage,
+          selectedClinicSlug: selectedClinicSlug,
+        ),
+      );
+    }
     return _AiLoader(
+      contact: contact,
       key: ValueKey('$uid:$locale:${clinic?.clinicId}'),
       uid: uid,
       initialMessage: initialMessage,
@@ -96,9 +115,11 @@ class _AiLoader extends ConsumerStatefulWidget {
     required this.uid,
     this.initialMessage = '',
     required this.locale,
+    this.contact,
     this.clinic,
     this.selectedClinicSlug,
   });
+  final PatientContactDraft? contact;
   final String uid, locale;
   final String initialMessage;
   final ClinicMembership? clinic;
@@ -216,7 +237,12 @@ class _LoaderState extends ConsumerState<_AiLoader> {
       onReviewBooking: (slug, slotId) => Navigator.of(context).push(
         MaterialPageRoute<void>(
           settings: const RouteSettings(name: 'booking'),
-          builder: (_) => NativeBookingScreen(slug: slug, slotId: slotId),
+          builder: (_) => NativeBookingScreen(
+            slug: slug,
+            slotId: slotId,
+            contact: widget.contact,
+            contactOwnerUid: widget.uid,
+          ),
         ),
       ),
       onReviewSchedule: (clinicId, day) {
@@ -224,7 +250,7 @@ class _LoaderState extends ConsumerState<_AiLoader> {
         Navigator.of(context).push(
           MaterialPageRoute<void>(
             settings: const RouteSettings(name: 'reception'),
-            builder: (_) => NativeReceptionScreen(
+            builder: (_) => NativeOfficeScreen(
               uid: widget.uid,
               clinic: widget.clinic!,
               initialDay: day,

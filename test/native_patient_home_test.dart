@@ -134,7 +134,21 @@ void main() {
         find.byKey(const Key('patient-booking-request')),
         'Find a clinic tomorrow',
       );
-      await tester.ensureVisible(find.byKey(const Key('open-ai-assistant')));
+      await tester.enterText(
+        find.byKey(const Key('patient-contact-name')),
+        'Synthetic Patient',
+      );
+      await tester.enterText(
+        find.byKey(const Key('patient-contact-phone')),
+        '+١٢٠٢٥٥٥٠١٠٠',
+      );
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
+      await Scrollable.ensureVisible(
+        tester.element(find.byKey(const Key('open-ai-assistant'))),
+        alignment: 0.5,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('open-ai-assistant')));
       await tester.pumpAndSettle();
       expect(
@@ -163,6 +177,17 @@ void main() {
       );
       expect(adapter.calls.length, 1);
       expect(adapter.calls.single.path, endsWith('/configuration'));
+      expect(adapter.calls.single.data.toString().contains('Synthetic Patient'),isFalse);
+      expect(adapter.calls.single.data.toString().contains('+12025550100'),isFalse);
+      changes.add(null);
+      await tester.pumpAndSettle();
+      changes.add(const AuthIdentity(uid:'second',verified:true));
+      await tester.pumpAndSettle();
+      final switched=tester.widget<NativeAiEntry>(find.byType(NativeAiEntry));
+      expect(switched.initialMessage,isEmpty);
+      expect(switched.contact,isNull);
+      expect(tester.widget<TextField>(find.byKey(const Key('patient-contact-name'))).controller!.text,isEmpty);
+
       expect(tester.takeException(), isNull);
     },
   );

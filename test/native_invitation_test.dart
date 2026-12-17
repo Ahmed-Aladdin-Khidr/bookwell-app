@@ -242,7 +242,7 @@ void main() {
       await mount(tester, adapter);
       await review(tester);
       expect(find.text('Synthetic invited clinic'), findsOneWidget);
-      expect(find.text('Role: Receptionist'), findsOneWidget);
+      expect(find.text('Role: Office assistant'), findsOneWidget);
       expect(
         adapter.requests.where((r) => r.path.endsWith('/accept')),
         isEmpty,
@@ -273,7 +273,7 @@ void main() {
       await settle(tester);
       expect(adapter.accepted, isTrue);
       expect(find.text('Synthetic invited clinic'), findsOneWidget);
-      expect(find.text('Receptionist'), findsOneWidget);
+      expect(find.text('Office assistant'), findsOneWidget);
       expect(find.text('Join this clinic'), findsNothing);
       final accept = adapter.requests.indexWhere(
         (r) => r.path.endsWith('/accept'),
@@ -361,7 +361,7 @@ void main() {
     await review(tester, label: 'مراجعة الدعوة', keyboardDone: true);
     await tester.ensureVisible(find.text('الانضمام لهذه العيادة'));
     await tester.pumpAndSettle();
-    expect(find.text('الدور: موظف الاستقبال'), findsOneWidget);
+    expect(find.text('الدور: مساعد مكتب العيادة'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

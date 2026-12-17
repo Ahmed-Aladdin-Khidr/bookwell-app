@@ -91,7 +91,7 @@ class ReceptionAdapter extends AppointmentAdapter {
             as Map,
       );
       staffWrites.add(input);
-      expectSync(input, {'confirmPresent': true});
+      expectSync(input, {'confirmPresent': true,'patientPhone':'+20123456789'});
       if (hold) {
         unawaited(cancel?.then((_) => cancelled = true));
         return Completer<ResponseBody>().future;
@@ -225,15 +225,21 @@ void main() {
       await tap(tester, confirm());
       expect(adapter.confirms, 0);
       expect(
-        find.text('Verify physical presence before confirming.'),
+        find.text('Enter the matching patient phone and verify physical presence.'),
         findsOneWidget,
       );
+      await tester.enterText(find.byKey(const Key('reception-contact-phone')), '+٢٠١٢٣٤٥٦٧٨٩');
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
       await tap(tester, find.byKey(const ValueKey('reception-presence')));
       await tap(tester, confirm());
       expect(adapter.confirms, 1);
       expect(find.textContaining('Check-in could not'), findsOneWidget);
       expect(find.text('PRIVATE provider error'), findsNothing);
       await tap(tester, open());
+      await tester.enterText(find.byKey(const Key('reception-contact-phone')), '+٢٠١٢٣٤٥٦٧٨٩');
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
       await tap(tester, find.byKey(const ValueKey('reception-presence')));
       await tap(tester, confirm());
       expect(adapter.confirms, 2);
@@ -241,7 +247,7 @@ void main() {
       expect(find.text('Checked in'), findsOneWidget);
       expect(
         adapter.staffWrites.every(
-          (input) => input.length == 1 && input['confirmPresent'] == true,
+          (input) => input.length == 2 && input['confirmPresent'] == true && input['patientPhone']=='+20123456789',
         ),
         isTrue,
       );
@@ -333,6 +339,9 @@ void main() {
       ).okButtonLabel;
       await tap(tester, find.widgetWithText(TextButton, label));
       await tap(tester, find.widgetWithText(FilledButton, 'تسجيل وصول المريض'));
+      await tester.enterText(find.byKey(const Key('reception-contact-phone')), '+٢٠١٢٣٤٥٦٧٨٩');
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
       await tap(tester, find.byKey(const ValueKey('reception-presence')));
       await tap(tester, find.widgetWithText(TextButton, 'تأكيد تسجيل الوصول'));
       expect(find.text('تم تسجيل وصول المريض.'), findsOneWidget);
@@ -345,7 +354,10 @@ void main() {
     final adapter = ReceptionAdapter()..hold = true;
     await mount(tester, adapter);
     await tap(tester, open());
-    await tap(tester, find.byKey(const ValueKey('reception-presence')));
+    await tester.enterText(find.byKey(const Key('reception-contact-phone')), '+٢٠١٢٣٤٥٦٧٨٩');
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
+      await tap(tester, find.byKey(const ValueKey('reception-presence')));
     await tester.tap(confirm());
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 50));
@@ -379,6 +391,9 @@ void main() {
       await mount(tester, adapter, usage: service);
       await tap(tester, open());
       await tap(tester, confirm());
+      await tester.enterText(find.byKey(const Key('reception-contact-phone')), '+٢٠١٢٣٤٥٦٧٨٩');
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
       await tap(tester, find.byKey(const ValueKey('reception-presence')));
       await tap(tester, confirm());
       await service.flush();
@@ -414,6 +429,9 @@ void main() {
       await service.setEnabled(false);
       final before = batches.length;
       await tap(tester, open());
+      await tester.enterText(find.byKey(const Key('reception-contact-phone')), '+٢٠١٢٣٤٥٦٧٨٩');
+      tester.testTextInput.hide();
+      await tester.pumpAndSettle();
       await tap(tester, find.byKey(const ValueKey('reception-presence')));
       await tap(tester, confirm());
       await service.flush();

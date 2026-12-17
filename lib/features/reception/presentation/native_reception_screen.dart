@@ -1,3 +1,4 @@
+import '../../patient_contact/domain/patient_contact.dart';
 import '../../video/presentation/native_video_screen.dart';
 import '../../notifications/presentation/native_notification_action.dart';
 import '../../appointments/data/action_outcome.dart';
@@ -302,6 +303,7 @@ class _NativeReceptionListState extends ConsumerState<NativeReceptionList> {
     _confirming = true;
     try {
       var present = false, invalid = false;
+      var deskPhone = "";
       final approved = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => StatefulBuilder(
@@ -311,6 +313,18 @@ class _NativeReceptionListState extends ConsumerState<NativeReceptionList> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  TextField(
+                    key: const Key('reception-contact-phone'),
+                    keyboardType: TextInputType.phone,
+                    textDirection: TextDirection.ltr,
+                    onChanged: (value) => deskPhone = value,
+                    decoration: InputDecoration(
+                      labelText: t(
+                        'Patient phone with country code',
+                        'هاتف المريض برمز الدولة',
+                      ),
+                    ),
+                  ),
                   CheckboxListTile(
                     key: const ValueKey('reception-presence'),
                     contentPadding: EdgeInsets.zero,
@@ -332,8 +346,8 @@ class _NativeReceptionListState extends ConsumerState<NativeReceptionList> {
                       liveRegion: true,
                       child: Text(
                         t(
-                          'Verify physical presence before confirming.',
-                          'تحقق من الحضور الفعلي قبل التأكيد.',
+                          'Enter the matching patient phone and verify physical presence.',
+                          'أدخل هاتف المريض المطابق وتحقق من حضوره الفعلي.',
                         ),
                       ),
                     ),
@@ -351,7 +365,10 @@ class _NativeReceptionListState extends ConsumerState<NativeReceptionList> {
                     Navigator.pop(dialogContext, false);
                     return;
                   }
-                  if (!present) {
+                  if (!present ||
+                      normalizeContactPhone(deskPhone) == null ||
+                      normalizeContactPhone(deskPhone) !=
+                          normalizeContactPhone(row.patient.phone)) {
                     startNativeAction(
                       ref,
                       UsageEventScreenEnum.clinic,
@@ -390,6 +407,7 @@ class _NativeReceptionListState extends ConsumerState<NativeReceptionList> {
                       appointmentId: row.appointment.id,
                       checkInConfirmation: CheckInConfirmation(
                         confirmPresent: true,
+                        patientPhone: normalizeContactPhone(deskPhone)!,
                       ),
                       cancelToken: cancel,
                     ))
