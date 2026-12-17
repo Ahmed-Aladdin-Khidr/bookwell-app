@@ -1,3 +1,5 @@
+import 'clinic_phone_links.dart';
+import '../domain/public_phones.dart';
 import '../../ai/presentation/native_ai_entry.dart';
 import '../../queue/presentation/native_queue_screen.dart';
 import '../../availability/presentation/native_availability_screen.dart';
@@ -343,20 +345,15 @@ class NativePublicClinicScreen extends ConsumerWidget {
                               const SizedBox(height: 24),
                               Text(description),
                             ],
-                            if (p.publicPhone.isNotEmpty) ...[
-                              const SizedBox(height: 16),
-                              _PublicContact(
-                                value: p.publicPhone,
-                                uri: Uri(
-                                  scheme: 'tel',
-                                  path: p.publicPhone.replaceAll(
-                                    RegExp(r'[^+0-9]'),
-                                    '',
-                                  ),
-                                ),
+                            if (publishedClinicPhones(
+                              p.publicPhone,
+                              p.additionalPublicPhones,
+                            ).isNotEmpty)
+                              ClinicPhoneLinks(
+                                primary: p.publicPhone,
+                                additional: p.additionalPublicPhones,
                                 ar: ar,
                               ),
-                            ],
                             if (p.publicEmail.isNotEmpty) ...[
                               const SizedBox(height: 12),
                               _PublicContact(
