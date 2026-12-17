@@ -1,3 +1,4 @@
+import '../../directory/presentation/clinic_phone_links.dart';
 import '../../video/presentation/native_video_screen.dart';
 import '../../notifications/presentation/native_notification_action.dart';
 import '../../queue/presentation/native_queue_screen.dart';
@@ -456,11 +457,14 @@ class _NativeAppointmentListState extends ConsumerState<NativeAppointmentList> {
                       ? item.clinic.locationAr
                       : item.clinic.location,
                 ),
-                if (item.clinic.publicPhone.isNotEmpty ||
-                    item.clinic.publicEmail.isNotEmpty)
+                ClinicPhoneLinks(
+                  primary: item.clinic.publicPhone,
+                  additional: item.clinic.additionalPublicPhones,
+                  ar: ar,
+                ),
+                if (item.clinic.publicEmail.isNotEmpty)
                   SelectableText(
                     [
-                      item.clinic.publicPhone,
                       item.clinic.publicEmail,
                     ].where((value) => value.isNotEmpty).join(' · '),
                     textDirection: TextDirection.ltr,

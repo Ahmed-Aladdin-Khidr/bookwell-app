@@ -275,7 +275,11 @@ void main() {
       expect(adapter.writes.single, {
         'published': true,
         'confirmPublic': true,
-        'profile': {...publicProfile(), 'name': 'Edited synthetic clinic'},
+        'profile': {
+          ...publicProfile(),
+          'name': 'Edited synthetic clinic',
+          'additionalPublicPhones': <String>[],
+        },
       });
       expect(find.text('Public profile saved.'), findsOneWidget);
       expect(
@@ -298,7 +302,11 @@ void main() {
       await tap(tester, find.widgetWithText(OutlinedButton, 'Save privately'));
       expect(adapter.writes.single, {
         'published': false,
-        'profile': {...publicProfile(), 'publicPhone': '+20 123'},
+        'profile': {
+          ...publicProfile(),
+          'publicPhone': '+20 123',
+          'additionalPublicPhones': <String>[],
+        },
       });
       expect(find.text('Profile saved privately.'), findsOneWidget);
     },

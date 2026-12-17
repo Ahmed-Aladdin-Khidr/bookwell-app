@@ -1,3 +1,5 @@
+import '../domain/public_phones.dart';
+export '../domain/public_phones.dart' show publicPhoneDigits;
 import '../../../core/analytics/native_usage_actions.dart';
 import '../../../core/analytics/usage_preferences_sheet.dart';
 import 'package:bookwell_sdk/bookwell_sdk.dart';
@@ -12,11 +14,6 @@ import '../data/publication_provider.dart';
 import 'native_directory_screen.dart';
 import 'native_clinic_link_panel.dart';
 import '../data/directory_providers.dart';
-
-String publicPhoneDigits(String value) => value
-    .replaceAllMapped(RegExp(r'[٠-٩]'), (m) => '${m[0]!.codeUnitAt(0) - 0x660}')
-    .replaceAllMapped(RegExp(r'[۰-۹]'), (m) => '${m[0]!.codeUnitAt(0) - 0x6f0}')
-    .trim();
 
 class NativePublicationScreen extends ConsumerWidget {
   const NativePublicationScreen({
@@ -113,6 +110,7 @@ class _PublicationEditor extends ConsumerStatefulWidget {
 class _PublicationEditorState extends ConsumerState<_PublicationEditor> {
   final _form = GlobalKey<FormState>();
   late final Map<String, TextEditingController> _fields;
+  late final List<TextEditingController> _extraPhones;
   late bool _published;
   bool _consent = false, _busy = false, _failed = false;
   String? _feedback;
@@ -124,6 +122,11 @@ class _PublicationEditorState extends ConsumerState<_PublicationEditor> {
     super.initState();
     _published = widget.initial.published;
     final profile = widget.initial.profile?.toJson() ?? <String, dynamic>{};
+    _extraPhones = [
+      for (final phone
+          in widget.initial.profile?.additionalPublicPhones ?? <String>[])
+        TextEditingController(text: phone),
+    ];
     _fields = {
       for (final key in [
         'name',
@@ -144,6 +147,9 @@ class _PublicationEditorState extends ConsumerState<_PublicationEditor> {
   @override
   void dispose() {
     _request?.cancel();
+    for (final field in _extraPhones) {
+      field.dispose();
+    }
     for (final field in _fields.values) {
       field.dispose();
     }
@@ -151,6 +157,10 @@ class _PublicationEditorState extends ConsumerState<_PublicationEditor> {
   }
 
   DirectoryProfile _profile() => DirectoryProfile.fromJson({
+    'additionalPublicPhones': additionalClinicPhones(
+      _fields['publicPhone']!.text,
+      _extraPhones.map((field) => field.text),
+    ),
     for (final entry in _fields.entries)
       entry.key: entry.key == 'publicPhone'
           ? publicPhoneDigits(entry.value.text)
@@ -283,8 +293,7 @@ class _PublicationEditorState extends ConsumerState<_PublicationEditor> {
         if (required && text.length < 2) {
           return t('Enter at least2 characters.', 'أدخل حرفين على الأقل.');
         }
-        if (key == 'publicPhone' &&
-            !RegExp(r'^[0-9+(). \-]*$').hasMatch(publicPhoneDigits(text))) {
+        if (key == 'publicPhone' && !validPublicPhone(text)) {
           return t(
             'Use a valid public phone number.',
             'استخدم رقم هاتف عام صالحًا.',
@@ -400,6 +409,73 @@ class _PublicationEditorState extends ConsumerState<_PublicationEditor> {
                   30,
                   keyboard: TextInputType.phone,
                 ),
+                for (var index = 0; index < _extraPhones.length; index++)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          key: ValueKey(_extraPhones[index]),
+                          controller: _extraPhones[index],
+                          enabled: !_busy,
+                          maxLength: 30,
+                          keyboardType: TextInputType.phone,
+                          textDirection: TextDirection.ltr,
+                          decoration: InputDecoration(
+                            labelText:
+                                '${t('Additional public clinic phone', 'هاتف عام إضافي للعيادة')} ${MaterialLocalizations.of(context).formatDecimal(index + 1)}',
+                          ),
+                          onChanged: (_) => setState(() {
+                            _consent = false;
+                            _feedback = null;
+                          }),
+                          validator: (value) => validPublicPhone(value ?? '')
+                              ? null
+                              : t(
+                                  'Use a valid public phone number.',
+                                  'استخدم رقم هاتف عام صالحًا.',
+                                ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: t('Remove phone', 'حذف الهاتف'),
+                        onPressed: _busy
+                            ? null
+                            : () {
+                                final removed = _extraPhones[index];
+                                setState(() {
+                                  _extraPhones.removeAt(index);
+                                  _consent = false;
+                                  _feedback = null;
+                                });
+                                WidgetsBinding.instance.addPostFrameCallback(
+                                  (_) => removed.dispose(),
+                                );
+                              },
+                        icon: const Icon(Icons.remove_circle_outline),
+                      ),
+                    ],
+                  ),
+                OutlinedButton.icon(
+                  key: const Key('public-add-phone'),
+                  onPressed: _busy || _extraPhones.length >= 4
+                      ? null
+                      : () => setState(() {
+                          _extraPhones.add(TextEditingController());
+                          _consent = false;
+                          _feedback = null;
+                        }),
+                  icon: const Icon(Icons.add),
+                  label: Text(
+                    t('Add another clinic number', 'إضافة رقم آخر للعيادة'),
+                  ),
+                ),
+                Text(
+                  t(
+                    'One primary and up to four additional numbers. Patients see them when you publish.',
+                    'رقم أساسي وأربعة أرقام إضافية كحد أقصى. تُعرض للمرضى عند النشر.',
+                  ),
+                ),
                 _field(
                   'publicEmail',
                   t('Public email (optional)', 'البريد العام (اختياري)'),
@@ -483,11 +559,11 @@ class _PublicationEditorState extends ConsumerState<_PublicationEditor> {
                               profile.locationAr,
                             ),
                           ),
-                          if (profile.publicPhone.isNotEmpty)
-                            Text(
-                              profile.publicPhone,
-                              textDirection: TextDirection.ltr,
-                            ),
+                          for (final phone in publishedClinicPhones(
+                            profile.publicPhone,
+                            profile.additionalPublicPhones,
+                          ))
+                            Text(phone, textDirection: TextDirection.ltr),
                           if (profile.publicEmail.isNotEmpty)
                             Text(
                               profile.publicEmail,

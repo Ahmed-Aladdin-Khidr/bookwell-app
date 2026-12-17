@@ -1,3 +1,4 @@
+import '../../directory/presentation/clinic_phone_links.dart';
 import '../../patient_contact/domain/patient_contact.dart';
 import '../data/action_outcome.dart';
 import 'appointment_status.dart';
@@ -257,6 +258,11 @@ class _NativeBookingFormState extends ConsumerState<NativeBookingForm> {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           Text(ar && p.locationAr.isNotEmpty ? p.locationAr : p.location),
+          ClinicPhoneLinks(
+            primary: p.publicPhone,
+            additional: p.additionalPublicPhones,
+            ar: ar,
+          ),
           NativeSlotCard(
             slot: widget.preview.slot,
             zone: widget.preview.clinic.timezone,
@@ -351,6 +357,11 @@ class _NativeBookingFormState extends ConsumerState<NativeBookingForm> {
             ),
           ),
         ] else ...[
+          ClinicPhoneLinks(
+            primary: result.clinic.publicPhone,
+            additional: result.clinic.additionalPublicPhones,
+            ar: ar,
+          ),
           Semantics(
             liveRegion: true,
             child: Text(
