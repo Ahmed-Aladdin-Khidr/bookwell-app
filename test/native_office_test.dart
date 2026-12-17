@@ -86,7 +86,7 @@ class DeskFake implements OfficeGateway {
     int queuePages = 1,
   }) async {
     loads++;
-    if (deny)
+    if (deny) {
       throw DioException(
         requestOptions: RequestOptions(path: '/local-test'),
         response: Response(
@@ -94,6 +94,7 @@ class DeskFake implements OfficeGateway {
           statusCode: 403,
         ),
       );
+    }
     return data;
   }
 
